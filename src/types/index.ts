@@ -12,6 +12,7 @@ export interface Holiday {
   date: string;
   name: string;
   note: string;
+  halfDay?: boolean;
 }
 
 export interface Note {

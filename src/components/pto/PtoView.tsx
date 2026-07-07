@@ -200,6 +200,11 @@ function PtoMain() {
   // PTO entry dates set for calendar
   const ptoDateSet = new Set(ptoEntries.map((e) => e.date));
   const holidayDateSet = new Set(ptoHolidays.map((h) => h.date));
+  // Half-day holidays: only part of the day is off, so PTO can still be taken
+  // for the remaining half.
+  const halfHolidayDateSet = new Set(
+    ptoHolidays.filter((h) => h.halfDay).map((h) => h.date)
+  );
 
   // Calendar
   const calYear = calMonth.getFullYear();
@@ -212,9 +217,16 @@ function PtoMain() {
   });
 
   const toggleDay = (dateStr: string) => {
-    if (ptoDateSet.has(dateStr) || holidayDateSet.has(dateStr)) {
+    // Already-logged PTO and full-day holidays are locked; half-day holidays
+    // stay open so you can request PTO for the other half.
+    if (ptoDateSet.has(dateStr)) {
       return;
     }
+    if (holidayDateSet.has(dateStr) && !halfHolidayDateSet.has(dateStr)) {
+      return;
+    }
+
+    const isHalfHoliday = halfHolidayDateSet.has(dateStr);
 
     // Check it's a weekday
     const d = new Date(dateStr + 'T00:00:00');
@@ -234,6 +246,12 @@ function PtoMain() {
         });
 
         return prev.filter((x) => x !== dateStr);
+      }
+
+      // On a half-day holiday only the remaining half is available, so any PTO
+      // there is forced to a half day.
+      if (isHalfHoliday) {
+        setHalfDayDates((s) => new Set(s).add(dateStr));
       }
 
       return [...prev, dateStr];
@@ -434,6 +452,7 @@ function PtoMain() {
                   const d = new Date(calYear, calMo, day);
                   const isWeekend = d.getDay() === 0 || d.getDay() === 6;
                   const isHoliday = holidayDateSet.has(dateStr);
+                  const isHalfHoliday = halfHolidayDateSet.has(dateStr);
                   const isPto = ptoDateSet.has(dateStr);
                   const isSelected = selectedDays.includes(dateStr);
                   const isToday = dateStr === todayKey;
@@ -462,8 +481,18 @@ function PtoMain() {
                       className={cls}
                       key={dateStr}
                       onClick={() => toggleDay(dateStr)}
+                      title={
+                        isHalfHoliday
+                          ? 'Half-day holiday — click to add PTO for the other half'
+                          : undefined
+                      }
                     >
                       {day}
+                      {isHalfHoliday && !isSelected && (
+                        <span className="absolute right-0.5 top-0 text-[0.55rem] leading-none opacity-70">
+                          ½
+                        </span>
+                      )}
                     </div>
                   );
                 })}
@@ -488,33 +517,46 @@ function PtoMain() {
                   selected
                 </div>
                 <div className="flex flex-wrap gap-1.5">
-                  {[...selectedDays].sort().map((d) => (
-                    <button
-                      className={`rounded-full px-2.5 py-0.5 text-[0.75rem] transition-all ${
-                        halfDayDates.has(d)
-                          ? 'bg-wb-accent/40 text-wb-accent'
-                          : 'bg-wb-accent/20 text-wb-accent'
-                      }`}
-                      key={d}
-                      onClick={() =>
-                        setHalfDayDates((prev) => {
-                          const next = new Set(prev);
+                  {[...selectedDays].sort().map((d) => {
+                    const lockedHalf = halfHolidayDateSet.has(d);
 
-                          if (next.has(d)) {
-                            next.delete(d);
-                          } else {
-                            next.add(d);
+                    return (
+                      <button
+                        className={`rounded-full px-2.5 py-0.5 text-[0.75rem] transition-all ${
+                          halfDayDates.has(d)
+                            ? 'bg-wb-accent/40 text-wb-accent'
+                            : 'bg-wb-accent/20 text-wb-accent'
+                        } ${lockedHalf ? 'cursor-default' : ''}`}
+                        key={d}
+                        onClick={() => {
+                          // Half-day holidays are locked to a half day.
+                          if (lockedHalf) {
+                            return;
                           }
+                          setHalfDayDates((prev) => {
+                            const next = new Set(prev);
 
-                          return next;
-                        })
-                      }
-                      type="button"
-                    >
-                      {formatPtoDate(d)}
-                      {halfDayDates.has(d) ? ' (half)' : ''}
-                    </button>
-                  ))}
+                            if (next.has(d)) {
+                              next.delete(d);
+                            } else {
+                              next.add(d);
+                            }
+
+                            return next;
+                          });
+                        }}
+                        title={
+                          lockedHalf
+                            ? 'Half-day holiday — PTO is limited to a half day'
+                            : undefined
+                        }
+                        type="button"
+                      >
+                        {formatPtoDate(d)}
+                        {halfDayDates.has(d) ? ' (half)' : ''}
+                      </button>
+                    );
+                  })}
                 </div>
                 <div className="mt-2 text-[0.65rem] text-wb-text-muted">
                   Click a date to toggle half day
@@ -710,6 +752,11 @@ function PtoMain() {
                           <span className="font-mono text-[0.7rem] text-wb-text-muted">
                             {formatPtoDate(h.date)}
                           </span>
+                          {h.halfDay && (
+                            <span className="rounded-full bg-wb-accent-dim px-1.5 py-px text-[0.6rem] font-medium uppercase text-wb-accent">
+                              ½ day
+                            </span>
+                          )}
                           {h.note && (
                             <span className="text-[0.65rem] uppercase text-wb-text-muted opacity-60">
                               {h.note}
@@ -1012,6 +1059,7 @@ function AddHolidayModal({
   const [date, setDate] = useState('');
   const [name, setName] = useState('');
   const [note, setNote] = useState('');
+  const [halfDay, setHalfDay] = useState(false);
 
   // Reset form when opened
   useMemo(() => {
@@ -1019,6 +1067,7 @@ function AddHolidayModal({
       setDate(editing?.date || '');
       setName(editing?.name || '');
       setNote(editing?.note || '');
+      setHalfDay(editing?.halfDay || false);
     }
   }, [isOpen, editing]);
 
@@ -1029,13 +1078,15 @@ function AddHolidayModal({
       return;
     }
     const next = [...holidays];
+    const holiday: Holiday = {
+      date,
+      name: name.trim(),
+      note: note.trim().toUpperCase(),
+      ...(halfDay ? { halfDay: true } : {}),
+    };
 
     if (editIdx !== null) {
-      next[editIdx] = {
-        date,
-        name: name.trim(),
-        note: note.trim().toUpperCase(),
-      };
+      next[editIdx] = holiday;
     } else {
       if (holidays.find((h) => h.date === date)) {
         showToast('A holiday already exists on this date', 'error');
@@ -1043,7 +1094,7 @@ function AddHolidayModal({
         return;
       }
 
-      next.push({ date, name: name.trim(), note: note.trim().toUpperCase() });
+      next.push(holiday);
     }
 
     next.sort((a, b) => a.date.localeCompare(b.date));
@@ -1082,6 +1133,18 @@ function AddHolidayModal({
             value={note}
           />
         </InputField>
+        <label className="flex cursor-pointer items-center gap-2">
+          <input
+            checked={halfDay}
+            className="accent-wb-accent"
+            onChange={(e) => setHalfDay(e.target.checked)}
+            type="checkbox"
+          />
+          <span className="text-[0.85rem] text-wb-text-muted">
+            Half day — only part of the day off (you can still take PTO for the
+            rest)
+          </span>
+        </label>
       </div>
       <div className="-mx-8 -mb-8 mt-6 flex justify-end gap-3 border-t border-wb-border px-8 py-4">
         <button
