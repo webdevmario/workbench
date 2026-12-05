@@ -80,7 +80,7 @@ workbench/
 │   ├── styles/           # Global CSS + Tailwind
 │   └── test/             # Test setup
 ├── .vscode/              # Editor settings
-├── .eslintrc.json        # ESLint configuration
+├── eslint.config.js      # ESLint configuration (flat config)
 ├── .prettierrc           # Prettier configuration
 ├── tailwind.config.js    # Tailwind theme + animations
 ├── tsconfig.json         # TypeScript configuration
