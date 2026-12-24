@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import { ConfirmDialog } from '@/components/shared';
-import { useApp } from '@/contexts/AppContext';
+import { ConfirmDialog } from "@/components/shared";
+import { useApp } from "@/contexts/AppContext";
+import { useIsSaved } from "@/services/storage-status";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -10,7 +11,7 @@ function formatRelative(iso: string): string {
   const mins = Math.floor(diff / 60000);
 
   if (mins < 1) {
-    return 'just now';
+    return "just now";
   }
   if (mins < 60) {
     return `${mins}m ago`;
@@ -28,19 +29,19 @@ function formatRelative(iso: string): string {
     return `${days}d ago`;
   }
 
-  return new Date(iso).toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
+  return new Date(iso).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
   });
 }
 
 function formatFull(iso: string): string {
-  return new Date(iso).toLocaleString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit',
+  return new Date(iso).toLocaleString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
   });
 }
 
@@ -48,30 +49,28 @@ function formatFull(iso: string): string {
 
 export function NotesView() {
   const { notes, addNote, updateNote, deleteNote } = useApp();
+  const saved = useIsSaved();
   const [currentId, setCurrentId] = useState<string | null>(null);
-  const [content, setContent] = useState('');
-  const [saveStatus, setSaveStatus] = useState('');
+  const [content, setContent] = useState("");
+  const [saveStatus, setSaveStatus] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState("");
   const editorRef = useRef<HTMLTextAreaElement>(null);
   const saveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Stable order: newest first, so editing never reshuffles under the stepper.
-  const ordered = useMemo(
-    () => [...notes].sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
-    [notes]
-  );
+  const ordered = useMemo(() => [...notes].sort((a, b) => b.createdAt.localeCompare(a.createdAt)), [notes]);
 
   // Resolve the current note; default to the first when nothing is selected.
-  const currentIndex = currentId
-    ? ordered.findIndex((n) => n.id === currentId)
-    : 0;
+  const currentIndex = currentId ? ordered.findIndex((n) => n.id === currentId) : 0;
   const current = ordered[currentIndex] ?? null;
 
   // Keep selection valid as the list changes.
   useEffect(() => {
-    if (ordered.length === 0) {
+    const newest = ordered[0];
+
+    if (!newest) {
       if (currentId !== null) {
         setCurrentId(null);
       }
@@ -79,15 +78,18 @@ export function NotesView() {
       return;
     }
     if (!current) {
-      setCurrentId(ordered[0].id);
+      setCurrentId(newest.id);
     }
   }, [ordered, current, currentId]);
 
   // Load the selected note's body into the editor.
   useEffect(() => {
-    setContent(current?.body ?? '');
-    setSaveStatus('');
+    setContent(current?.body ?? "");
   }, [current?.id, current?.body]);
+
+  useEffect(() => {
+    setSaveStatus("");
+  }, [current?.id]);
 
   const focusEditor = useCallback(() => {
     setTimeout(() => {
@@ -115,13 +117,13 @@ export function NotesView() {
       if (saveTimeoutRef.current) {
         clearTimeout(saveTimeoutRef.current);
       }
-      setSaveStatus('Saving...');
+      setSaveStatus("Saving...");
       saveTimeoutRef.current = setTimeout(() => {
         updateNote(current.id, value);
-        setSaveStatus('Saved');
+        setSaveStatus("Saved");
       }, 500);
     },
-    [current, updateNote]
+    [current, updateNote],
   );
 
   // Persist immediately, and drop the note if it was left empty.
@@ -132,11 +134,12 @@ export function NotesView() {
     if (saveTimeoutRef.current) {
       clearTimeout(saveTimeoutRef.current);
     }
-    if (content.trim() === '') {
+    if (content.trim() === "") {
       deleteNote(current.id);
     } else if (content !== current.body) {
       updateNote(current.id, content);
     }
+    setSaveStatus((status) => (status === "Saving..." ? "Saved" : status));
   }, [current, content, deleteNote, updateNote]);
 
   const goTo = useCallback(
@@ -149,12 +152,12 @@ export function NotesView() {
       flush();
       setCurrentId(target.id);
     },
-    [ordered, current, flush]
+    [ordered, current, flush],
   );
 
   const handleNew = useCallback(() => {
     // Reuse the current note if it's already empty — no empty pile-up.
-    if (current && current.body.trim() === '') {
+    if (current && current.body.trim() === "") {
       focusEditor();
 
       return;
@@ -179,22 +182,22 @@ export function NotesView() {
       .slice(0, 10)
       .map((n) => ({
         id: n.id,
-        preview: n.body.substring(0, 100).replace(/\n/g, ' ') || 'Empty note',
+        preview: n.body.substring(0, 100).replace(/\n/g, " ") || "Empty note",
         date: formatFull(n.createdAt),
       }));
   }, [searchQuery, ordered]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === '/') {
+      if ((e.metaKey || e.ctrlKey) && e.key === "/") {
         e.preventDefault();
         setSearchOpen(true);
       }
     };
 
-    document.addEventListener('keydown', handleKeyDown);
+    document.addEventListener("keydown", handleKeyDown);
 
-    return () => document.removeEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
   }, []);
 
   return (
@@ -206,17 +209,11 @@ export function NotesView() {
             className="flex h-9 w-9 items-center justify-center rounded-lg border border-wb-border bg-wb-surface text-wb-text-muted transition-all hover:border-wb-accent hover:text-wb-accent disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:border-wb-border disabled:hover:text-wb-text-muted"
             disabled={currentIndex <= 0}
             onClick={() => goTo(currentIndex - 1)}
+            aria-label="Newer note"
             title="Newer note"
             type="button"
           >
-            <svg
-              fill="none"
-              height="16"
-              stroke="currentColor"
-              strokeWidth="2"
-              viewBox="0 0 24 24"
-              width="16"
-            >
+            <svg fill="none" height="16" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" width="16">
               <polyline points="15 18 9 12 15 6" />
             </svg>
           </button>
@@ -241,17 +238,11 @@ export function NotesView() {
             className="flex h-9 w-9 items-center justify-center rounded-lg border border-wb-border bg-wb-surface text-wb-text-muted transition-all hover:border-wb-accent hover:text-wb-accent disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:border-wb-border disabled:hover:text-wb-text-muted"
             disabled={currentIndex >= ordered.length - 1}
             onClick={() => goTo(currentIndex + 1)}
+            aria-label="Older note"
             title="Older note"
             type="button"
           >
-            <svg
-              fill="none"
-              height="16"
-              stroke="currentColor"
-              strokeWidth="2"
-              viewBox="0 0 24 24"
-              width="16"
-            >
+            <svg fill="none" height="16" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" width="16">
               <polyline points="9 18 15 12 9 6" />
             </svg>
           </button>
@@ -281,6 +272,7 @@ export function NotesView() {
             <button
               className="flex h-[34px] w-[34px] items-center justify-center rounded-lg border border-wb-border bg-transparent text-wb-text-muted transition-all hover:border-wb-danger hover:text-wb-danger"
               onClick={() => setConfirmDelete(true)}
+              aria-label="Delete note"
               title="Delete note"
               type="button"
             >
@@ -326,17 +318,18 @@ export function NotesView() {
             className="min-h-[60vh] w-full resize-none rounded-2xl border border-wb-border bg-wb-surface p-6 text-[0.95rem] leading-relaxed text-wb-text outline-none transition-colors focus:border-wb-accent"
             onBlur={flush}
             onChange={(e) => handleInput(e.target.value)}
+            aria-label="Note"
             placeholder="Jot anything here..."
             ref={editorRef}
             value={content}
           />
           <div className="mt-2 flex items-center justify-end gap-4 px-1 text-[0.75rem] text-wb-text-muted">
             <span className="opacity-50">
-              {wordCount} word{wordCount !== 1 ? 's' : ''}
+              {wordCount} word{wordCount !== 1 ? "s" : ""}
             </span>
             {saveStatus && (
-              <span className={saveStatus === 'Saved' ? 'text-wb-accent' : ''}>
-                {saveStatus}
+              <span className={saveStatus === "Saved" ? (saved ? "text-wb-accent" : "text-wb-danger") : ""}>
+                {saveStatus === "Saved" && !saved ? "Not saved" : saveStatus}
               </span>
             )}
           </div>
@@ -347,14 +340,7 @@ export function NotesView() {
           onClick={handleNew}
           type="button"
         >
-          <svg
-            fill="none"
-            height="48"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            viewBox="0 0 24 24"
-            width="48"
-          >
+          <svg fill="none" height="48" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24" width="48">
             <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
             <polyline points="14 2 14 8 20 8" />
             <line x1="12" x2="12" y1="12" y2="18" />
@@ -371,9 +357,10 @@ export function NotesView() {
           onClick={(e) => {
             if (e.target === e.currentTarget) {
               setSearchOpen(false);
-              setSearchQuery('');
+              setSearchQuery("");
             }
           }}
+          role="presentation"
         >
           <div className="w-full max-w-[540px] overflow-hidden rounded-2xl border border-wb-border bg-wb-surface shadow-xl shadow-black/60">
             <div className="flex items-center gap-3 border-b border-wb-border px-5 py-4">
@@ -394,11 +381,12 @@ export function NotesView() {
                 className="flex-1 bg-transparent text-[1.1rem] text-wb-text outline-none placeholder:text-wb-text-muted/60"
                 onChange={(e) => setSearchQuery(e.target.value)}
                 onKeyDown={(e) => {
-                  if (e.key === 'Escape') {
+                  if (e.key === "Escape") {
                     setSearchOpen(false);
-                    setSearchQuery('');
+                    setSearchQuery("");
                   }
                 }}
+                aria-label="Search notes"
                 placeholder="Search notes..."
                 type="text"
                 value={searchQuery}
@@ -410,28 +398,23 @@ export function NotesView() {
                   Type to search your notes
                 </div>
               ) : searchResults.length === 0 ? (
-                <div className="px-6 py-8 text-center text-[0.85rem] text-wb-text-muted">
-                  No notes found
-                </div>
+                <div className="px-6 py-8 text-center text-[0.85rem] text-wb-text-muted">No notes found</div>
               ) : (
                 searchResults.map((result) => (
-                  <div
-                    className="cursor-pointer border-b border-wb-border px-5 py-3.5 transition-colors last:border-b-0 hover:bg-wb-accent-dim"
+                  <button
+                    type="button"
+                    className="block w-full cursor-pointer border-b border-wb-border px-5 py-3.5 text-left transition-colors last:border-b-0 hover:bg-wb-accent-dim"
                     key={result.id}
                     onClick={() => {
                       setSearchOpen(false);
-                      setSearchQuery('');
+                      setSearchQuery("");
                       flush();
                       setCurrentId(result.id);
                     }}
                   >
-                    <div className="mb-0.5 text-[0.75rem] font-medium text-wb-accent">
-                      {result.date}
-                    </div>
-                    <div className="truncate text-[0.85rem] text-wb-text">
-                      {result.preview}
-                    </div>
-                  </div>
+                    <div className="mb-0.5 text-[0.75rem] font-medium text-wb-accent">{result.date}</div>
+                    <div className="truncate text-[0.85rem] text-wb-text">{result.preview}</div>
+                  </button>
                 ))
               )}
             </div>

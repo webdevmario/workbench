@@ -1,42 +1,33 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from "react";
 
-import { ConfirmDialog, Modal } from '@/components/shared';
-import { useApp } from '@/contexts/AppContext';
-import {
-  getCategories,
-  getNotes,
-  getPtoEntries,
-  getTasks,
-  getTimeEntries,
-  normalizeNotes,
-  setCategories,
-  setNotes,
-  setPtoEntries,
-  setPtoHolidays,
-  setPtoSettings,
-  setTasks,
-  setTimeEntries,
-} from '@/services/storage';
-import type { FeatureToggles } from '@/types';
+import { ConfirmDialog, Modal } from "@/components/shared";
+import { useApp } from "@/contexts/AppContext";
+import { importData } from "@/services/import-data";
+import type { FeatureToggles } from "@/types";
 
 interface SettingsModalProps {
   isOpen: boolean;
   onClose: () => void;
 }
 
-type SettingsTab = 'features' | 'data' | 'shortcuts' | 'danger';
+type SettingsTab = "features" | "data" | "shortcuts" | "danger";
+
+const SHORTCUTS: [string, string][] = [
+  ["Search notes", "⌘ /"],
+  ["New task", "⌘ K"],
+  ["New note", "⌘ J"],
+  ["Switch to Time Tracker", "⌘ 1"],
+  ["Switch to Tasks", "⌘ 2"],
+  ["Switch to Notes", "⌘ 3"],
+  ["Switch to PTO", "⌘ 4"],
+  ["Save (in any modal)", "⌘ S"],
+  ["Save & close note", "⌘ ↩"],
+];
 
 export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
-  const {
-    featureToggles,
-    updateFeatureToggles,
-    exportData,
-    clearAllData,
-    reloadAll,
-    showToast,
-  } = useApp();
+  const { featureToggles, updateFeatureToggles, exportData, clearAllData, reloadAll, showToast } = useApp();
 
-  const [activeTab, setActiveTab] = useState<SettingsTab>('features');
+  const [activeTab, setActiveTab] = useState<SettingsTab>("features");
   const [showClearConfirm1, setShowClearConfirm1] = useState(false);
   const [showClearConfirm2, setShowClearConfirm2] = useState(false);
   const importRef = useRef<HTMLInputElement>(null);
@@ -45,110 +36,30 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
     (key: keyof FeatureToggles) => {
       updateFeatureToggles({ ...featureToggles, [key]: !featureToggles[key] });
     },
-    [featureToggles, updateFeatureToggles]
+    [featureToggles, updateFeatureToggles],
   );
 
-  const handleImport = useCallback(
-    (event: React.ChangeEvent<HTMLInputElement>) => {
-      const file = event.target.files?.[0];
+  const handleImport = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const input = event.target;
+    const file = input.files?.[0];
 
-      if (!file) {
-        return;
-      }
+    if (!file) {
+      return;
+    }
 
-      const reader = new FileReader();
-
-      reader.onload = (e) => {
-        try {
-          const data = JSON.parse(e.target?.result as string);
-          const hasEntries = data.entries && Array.isArray(data.entries);
-          const hasTasks = data.tasks && Array.isArray(data.tasks);
-          const hasNotes = data.notes && typeof data.notes === 'object';
-          const hasPto = data.pto && typeof data.pto === 'object';
-
-          if (!hasEntries && !hasTasks && !hasNotes && !hasPto) {
-            showToast('Invalid file: no data found', 'error');
-
-            return;
-          }
-
-          // Merge logic
-          if (hasEntries) {
-            const existing = getTimeEntries();
-            const ids = new Set(existing.map((e) => e.id));
-
-            setTimeEntries([
-              ...existing,
-              ...data.entries.filter((e: { id: string }) => !ids.has(e.id)),
-            ]);
-          }
-
-          if (hasTasks) {
-            const existing = getTasks();
-            const ids = new Set(existing.map((t) => t.id));
-
-            setTasks([
-              ...existing,
-              ...data.tasks.filter((t: { id: string }) => !ids.has(t.id)),
-            ]);
-          }
-
-          if (data.categories) {
-            setCategories([
-              ...new Set([...getCategories(), ...data.categories]),
-            ]);
-          }
-
-          if (hasNotes) {
-            // normalizeNotes handles every historical shape (date-keyed object,
-            // old v5 Note[], current Note[]).
-            const incoming = normalizeNotes(data.notes);
-            const existing = getNotes();
-            const ids = new Set(existing.map((n) => n.id));
-
-            setNotes([...existing, ...incoming.filter((n) => !ids.has(n.id))]);
-          }
-
-          if (hasPto) {
-            if (data.pto.entries) {
-              const existing = getPtoEntries();
-              const ids = new Set(existing.map((e) => e.id));
-
-              setPtoEntries([
-                ...existing,
-                ...data.pto.entries.filter(
-                  (e: { id: string }) => !ids.has(e.id)
-                ),
-              ]);
-            }
-
-            if (data.pto.settings) {
-              setPtoSettings(data.pto.settings);
-            }
-
-            if (data.pto.holidays && data.pto.holidays.length > 0) {
-              setPtoHolidays(data.pto.holidays);
-            }
-          }
-
-          reloadAll();
-          showToast('Import complete!', 'success');
-        } catch (err) {
-          showToast(
-            'Error: ' + (err instanceof Error ? err.message : 'Unknown'),
-            'error'
-          );
-        }
-      };
-
-      reader.readAsText(file);
-
-      if (event.target) {
-        event.target.value = '';
-      }
-    },
-    [reloadAll, showToast]
-  );
+    try {
+      importData(await file.text());
+      reloadAll();
+      showToast("Import complete!", "success");
+    } catch (err) {
+      console.warn("Import failed", err);
+      showToast(
+        err instanceof Error ? err.message : "Couldn't open that file. Nothing was imported.",
+        "error",
+      );
+    }
+    input.value = "";
+  };
 
   const handleClear = useCallback(() => {
     clearAllData();
@@ -162,68 +73,40 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
     label: string;
   }[] = [
     {
-      key: 'timer',
-      label: 'Time Tracker',
+      key: "timer",
+      label: "Time Tracker",
       icon: (
-        <svg
-          fill="none"
-          height="15"
-          stroke="currentColor"
-          strokeWidth="2"
-          viewBox="0 0 24 24"
-          width="15"
-        >
+        <svg fill="none" height="15" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" width="15">
           <circle cx="12" cy="12" r="10" />
           <polyline points="12 6 12 12 16 14" />
         </svg>
       ),
     },
     {
-      key: 'tasks',
-      label: 'Tasks',
+      key: "tasks",
+      label: "Tasks",
       icon: (
-        <svg
-          fill="none"
-          height="15"
-          stroke="currentColor"
-          strokeWidth="2"
-          viewBox="0 0 24 24"
-          width="15"
-        >
+        <svg fill="none" height="15" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" width="15">
           <path d="M9 11l3 3L22 4" />
           <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
         </svg>
       ),
     },
     {
-      key: 'notes',
-      label: 'Notes',
+      key: "notes",
+      label: "Notes",
       icon: (
-        <svg
-          fill="none"
-          height="15"
-          stroke="currentColor"
-          strokeWidth="2"
-          viewBox="0 0 24 24"
-          width="15"
-        >
+        <svg fill="none" height="15" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" width="15">
           <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
           <polyline points="14 2 14 8 20 8" />
         </svg>
       ),
     },
     {
-      key: 'pto',
-      label: 'PTO',
+      key: "pto",
+      label: "PTO",
       icon: (
-        <svg
-          fill="none"
-          height="15"
-          stroke="currentColor"
-          strokeWidth="2"
-          viewBox="0 0 24 24"
-          width="15"
-        >
+        <svg fill="none" height="15" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" width="15">
           <rect height="18" rx="2" ry="2" width="18" x="3" y="4" />
           <line x1="16" x2="16" y1="2" y2="6" />
           <line x1="8" x2="8" y1="2" y2="6" />
@@ -236,6 +119,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
   return (
     <>
       <Modal
+        label="Settings"
         className="flex h-[560px] w-full max-w-[520px] flex-col"
         isOpen={isOpen}
         onClose={onClose}
@@ -246,17 +130,17 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
         <div className="-mx-8 mb-6 mt-4 flex flex-shrink-0 border-b border-wb-border px-8">
           {(
             [
-              ['features', 'Features'],
-              ['data', 'Data'],
-              ['shortcuts', 'Shortcuts'],
-              ['danger', 'Danger Zone'],
+              ["features", "Features"],
+              ["data", "Data"],
+              ["shortcuts", "Shortcuts"],
+              ["danger", "Danger Zone"],
             ] as [SettingsTab, string][]
           ).map(([tab, label]) => (
             <button
               className={`-mb-px whitespace-nowrap border-b-2 px-4 py-3 text-[0.8rem] font-medium transition-all ${
                 activeTab === tab
-                  ? 'border-wb-accent text-wb-accent'
-                  : 'border-transparent text-wb-text-muted hover:text-wb-text'
+                  ? "border-wb-accent text-wb-accent"
+                  : "border-transparent text-wb-text-muted hover:text-wb-text"
               }`}
               key={tab}
               onClick={() => setActiveTab(tab)}
@@ -269,11 +153,10 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
 
         {/* Content */}
         <div className="min-h-0 flex-1 overflow-y-auto">
-          {activeTab === 'features' && (
+          {activeTab === "features" && (
             <div>
               <p className="mb-4 text-[0.8rem] text-wb-text-muted opacity-70">
-                Toggle which tools appear in the nav bar. Your data is always
-                preserved.
+                Toggle which tools appear in the nav bar. Your data is always preserved.
               </p>
               <div className="flex flex-col">
                 {features.map((f) => (
@@ -285,29 +168,29 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                       {f.icon}
                       <span className="text-wb-text">{f.label}</span>
                     </span>
-                    <div
+                    <button
+                      aria-checked={featureToggles[f.key]}
+                      aria-label={f.label}
+                      role="switch"
+                      type="button"
                       className={`relative h-[22px] w-10 flex-shrink-0 rounded-full transition-colors ${
-                        featureToggles[f.key]
-                          ? 'bg-wb-accent-dim'
-                          : 'bg-wb-border'
+                        featureToggles[f.key] ? "bg-wb-accent-dim" : "bg-wb-border"
                       }`}
                       onClick={() => handleToggle(f.key)}
                     >
                       <div
                         className={`absolute top-[3px] h-4 w-4 rounded-full transition-all ${
-                          featureToggles[f.key]
-                            ? 'left-[21px] bg-wb-accent'
-                            : 'left-[3px] bg-wb-text-muted'
+                          featureToggles[f.key] ? "left-[21px] bg-wb-accent" : "left-[3px] bg-wb-text-muted"
                         }`}
                       />
-                    </div>
+                    </button>
                   </label>
                 ))}
               </div>
             </div>
           )}
 
-          {activeTab === 'data' && (
+          {activeTab === "data" && (
             <div>
               <div className="flex gap-3">
                 <button
@@ -328,39 +211,27 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
               <input
                 accept=".json"
                 className="hidden"
-                onChange={handleImport}
+                aria-label="Import a Workbench export"
+                onChange={(e) => void handleImport(e)}
                 ref={importRef}
                 type="file"
               />
               <p className="mt-3 text-[0.8rem] text-wb-text-muted opacity-70">
-                Export creates a backup of all your time entries, tasks, notes,
-                categories, and PTO data.
+                Export creates a backup of all your time entries, tasks, notes, categories, and PTO data.
               </p>
             </div>
           )}
 
-          {activeTab === 'shortcuts' && (
+          {activeTab === "shortcuts" && (
             <div className="flex flex-col">
-              {[
-                ['Search notes', '⌘ /'],
-                ['New task', '⌘ K'],
-                ['New note', '⌘ J'],
-                ['Switch to Time Tracker', '⌘ 1'],
-                ['Switch to Tasks', '⌘ 2'],
-                ['Switch to Notes', '⌘ 3'],
-                ['Switch to PTO', '⌘ 4'],
-                ['Save (in any modal)', '⌘ S'],
-                ['Save & close note', '⌘ ↩'],
-              ].map(([label, keys]) => (
+              {SHORTCUTS.map(([label, keys]) => (
                 <div
                   className="flex items-center justify-between border-b border-wb-border py-2.5 last:border-b-0"
                   key={label}
                 >
-                  <span className="text-[0.85rem] text-wb-text-muted">
-                    {label}
-                  </span>
+                  <span className="text-[0.85rem] text-wb-text-muted">{label}</span>
                   <div className="flex gap-1">
-                    {keys.split(' ').map((k) => (
+                    {keys.split(" ").map((k) => (
                       <kbd
                         className="min-w-[24px] rounded border border-wb-border bg-wb-bg px-[7px] py-[3px] text-center font-mono text-[0.7rem] text-wb-text"
                         key={k}
@@ -377,11 +248,10 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
             </div>
           )}
 
-          {activeTab === 'danger' && (
+          {activeTab === "danger" && (
             <div className="rounded-xl border border-red-500/20 bg-red-500/5 p-5">
               <p className="mb-4 text-[0.85rem] text-wb-text-muted">
-                Permanently delete all your data and start fresh. This cannot be
-                undone.
+                Permanently delete all your data and start fresh. This cannot be undone.
               </p>
               <button
                 className="flex items-center justify-center rounded-lg border border-red-500 bg-transparent px-5 py-2.5 text-[0.875rem] font-medium text-red-400 transition-all hover:bg-red-500/10"

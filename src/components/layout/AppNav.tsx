@@ -1,11 +1,11 @@
-import { useApp } from '@/contexts/AppContext';
-import type { AppView } from '@/types';
+import { useApp } from "@/contexts/AppContext";
+import type { AppView } from "@/types";
 
 const TABS: { key: AppView; label: string }[] = [
-  { key: 'timer', label: 'Time Tracker' },
-  { key: 'tasks', label: 'Tasks' },
-  { key: 'notes', label: 'Notes' },
-  { key: 'pto', label: 'PTO' },
+  { key: "timer", label: "Time Tracker" },
+  { key: "tasks", label: "Tasks" },
+  { key: "notes", label: "Notes" },
+  { key: "pto", label: "PTO" },
 ];
 
 export function AppNav() {
@@ -20,8 +20,8 @@ export function AppNav() {
           <button
             className={`relative w-[140px] rounded-[7px] border-none px-6 py-2.5 text-center text-[0.875rem] font-medium transition-all ${
               activeView === tab.key
-                ? 'bg-wb-accent text-wb-bg'
-                : 'bg-transparent text-wb-text-muted hover:text-wb-text'
+                ? "bg-wb-accent text-wb-bg"
+                : "bg-transparent text-wb-text-muted hover:text-wb-text"
             }`}
             key={tab.key}
             onClick={() => setActiveView(tab.key)}

@@ -1,26 +1,26 @@
-import type { Holiday } from '@/types';
+import type { Holiday } from "@/types";
 
 export const DEFAULT_HOLIDAYS_2026: Holiday[] = [
-  { date: '2026-01-01', name: "New Year's Day", note: 'CLOSED' },
-  { date: '2026-01-19', name: 'MLK Jr. Day', note: 'CLOSED' },
-  { date: '2026-04-03', name: 'Good Friday', note: 'CLOSED' },
-  { date: '2026-05-25', name: 'Memorial Day', note: 'CLOSED' },
-  { date: '2026-06-19', name: 'Juneteenth', note: 'CLOSED' },
-  { date: '2026-07-03', name: 'Independence Day', note: 'CLOSED' },
-  { date: '2026-09-07', name: 'Labor Day', note: 'CLOSED' },
+  { date: "2026-01-01", name: "New Year's Day", note: "CLOSED" },
+  { date: "2026-01-19", name: "MLK Jr. Day", note: "CLOSED" },
+  { date: "2026-04-03", name: "Good Friday", note: "CLOSED" },
+  { date: "2026-05-25", name: "Memorial Day", note: "CLOSED" },
+  { date: "2026-06-19", name: "Juneteenth", note: "CLOSED" },
+  { date: "2026-07-03", name: "Independence Day", note: "CLOSED" },
+  { date: "2026-09-07", name: "Labor Day", note: "CLOSED" },
   {
-    date: '2026-11-25',
-    name: 'Day Before Thanksgiving',
-    note: 'CLOSED 1PM',
+    date: "2026-11-25",
+    name: "Day Before Thanksgiving",
+    note: "CLOSED 1PM",
   },
-  { date: '2026-11-26', name: 'Thanksgiving', note: 'CLOSED' },
-  { date: '2026-11-27', name: 'Day After Thanksgiving', note: 'CLOSED' },
-  { date: '2026-12-24', name: 'Christmas Eve', note: 'CLOSED' },
-  { date: '2026-12-25', name: 'Christmas Day', note: 'CLOSED' },
-  { date: '2026-12-28', name: 'Extended Holiday', note: 'Volunteers' },
-  { date: '2026-12-29', name: 'Extended Holiday', note: 'Volunteers' },
-  { date: '2026-12-30', name: 'Extended Holiday', note: 'Volunteers' },
-  { date: '2026-12-31', name: "New Year's Eve", note: 'Volunteers' },
+  { date: "2026-11-26", name: "Thanksgiving", note: "CLOSED" },
+  { date: "2026-11-27", name: "Day After Thanksgiving", note: "CLOSED" },
+  { date: "2026-12-24", name: "Christmas Eve", note: "CLOSED" },
+  { date: "2026-12-25", name: "Christmas Day", note: "CLOSED" },
+  { date: "2026-12-28", name: "Extended Holiday", note: "Volunteers" },
+  { date: "2026-12-29", name: "Extended Holiday", note: "Volunteers" },
+  { date: "2026-12-30", name: "Extended Holiday", note: "Volunteers" },
+  { date: "2026-12-31", name: "New Year's Eve", note: "Volunteers" },
 ];
 
 export const PTO_ALLOTMENT: Record<number, number> = {

@@ -40,7 +40,7 @@ Both versions use the same `wb_*` localStorage keys, so if you're running on the
 | `npm run dev` | Start Vite dev server with HMR |
 | `npm run build` | TypeScript check + production build |
 | `npm run preview` | Preview production build locally |
-| `npm run lint` | Run ESLint (strict — zero warnings) |
+| `npm run lint` | Run Oxlint |
 | `npm run lint:fix` | Auto-fix lint issues |
 | `npm run format` | Format all files with Prettier |
 | `npm run format:check` | Check formatting without changes |
@@ -57,7 +57,7 @@ Both versions use the same `wb_*` localStorage keys, so if you're running on the
 - **Vite** for blazing-fast dev server and optimized builds
 - **Tailwind CSS** for utility-first styling
 - **Vitest** + **React Testing Library** for testing
-- **ESLint** + **Prettier** for code quality
+- **Oxlint** + **Prettier** for code quality
 - **localStorage** for zero-backend persistence
 
 ## Project Structure
@@ -80,7 +80,7 @@ workbench/
 │   ├── styles/           # Global CSS + Tailwind
 │   └── test/             # Test setup
 ├── .vscode/              # Editor settings
-├── eslint.config.js      # ESLint configuration (flat config)
+├── .oxlintrc.json        # Lint rules (shared by every app)
 ├── .prettierrc           # Prettier configuration
 ├── tailwind.config.js    # Tailwind theme + animations
 ├── tsconfig.json         # TypeScript configuration

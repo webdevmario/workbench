@@ -1,4 +1,4 @@
-export type AppView = 'timer' | 'tasks' | 'notes' | 'pto';
+export type AppView = "timer" | "tasks" | "notes" | "pto";
 
 // ── Feature Toggles ──
 export interface FeatureToggles {
@@ -28,7 +28,7 @@ export type NotesMap = Record<string, string>;
 export interface PtoEntry {
   id: string;
   date: string;
-  type: 'vacation' | 'sick';
+  type: "vacation" | "sick";
   notes: string;
   confirmedAt: string;
   manual?: boolean;
@@ -51,7 +51,7 @@ export interface RunningTimer {
 }
 
 // ── Stats ──
-export type StatsPeriod = 'week' | 'month' | 'all';
+export type StatsPeriod = "week" | "month" | "all";
 
 // ── Task Types ──
 export interface Task {
@@ -65,7 +65,7 @@ export interface Task {
   completedAt: string | null;
 }
 
-export type TaskFilter = 'active' | 'all' | 'done';
+export type TaskFilter = "active" | "all" | "done";
 
 // ── Time Tracker Types ──
 export interface TimeEntry {
@@ -77,7 +77,7 @@ export interface TimeEntry {
 }
 
 // ── Toast ──
-export type ToastType = 'success' | 'error' | '';
+export type ToastType = "success" | "error" | "";
 
 // ── Export/Import ──
 export interface WorkbenchExport {

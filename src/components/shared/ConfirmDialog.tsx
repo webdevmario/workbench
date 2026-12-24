@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef } from "react";
 
 interface ConfirmDialogProps {
   cancelText?: string;
@@ -12,11 +12,11 @@ interface ConfirmDialogProps {
 }
 
 export function ConfirmDialog({
-  cancelText = 'Cancel',
+  cancelText = "Cancel",
   danger = false,
   isOpen,
   message,
-  okText = 'Confirm',
+  okText = "Confirm",
   onCancel,
   onConfirm,
   title,
@@ -29,19 +29,19 @@ export function ConfirmDialog({
         onCancel();
       }
     },
-    [onCancel]
+    [onCancel],
   );
 
   useEffect(() => {
     const handleEsc = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isOpen) {
+      if (e.key === "Escape" && isOpen) {
         onCancel();
       }
     };
 
-    document.addEventListener('keydown', handleEsc);
+    document.addEventListener("keydown", handleEsc);
 
-    return () => document.removeEventListener('keydown', handleEsc);
+    return () => document.removeEventListener("keydown", handleEsc);
   }, [isOpen, onCancel]);
 
   if (!isOpen) {
@@ -53,12 +53,16 @@ export function ConfirmDialog({
       className="fixed inset-0 z-[250] flex items-center justify-center bg-black/80"
       onClick={handleOverlayClick}
       ref={overlayRef}
+      role="presentation"
     >
-      <div className="w-full max-w-[400px] rounded-2xl border border-wb-border bg-wb-surface p-7 text-center">
+      <div
+        aria-label={title}
+        aria-modal="true"
+        role="alertdialog"
+        className="w-full max-w-[400px] rounded-2xl border border-wb-border bg-wb-surface p-7 text-center"
+      >
         <h4 className="mb-2 font-medium">{title}</h4>
-        <p className="mb-6 text-[0.9rem] leading-relaxed text-wb-text-muted">
-          {message}
-        </p>
+        <p className="mb-6 text-[0.9rem] leading-relaxed text-wb-text-muted">{message}</p>
         <div className="flex justify-center gap-3">
           <button
             className="min-w-[100px] rounded-lg border border-wb-border bg-transparent px-5 py-2.5 text-[0.875rem] font-medium text-wb-text-muted transition-all hover:bg-wb-surface hover:text-wb-text"
@@ -70,8 +74,8 @@ export function ConfirmDialog({
           <button
             className={`min-w-[100px] rounded-lg border px-5 py-2.5 text-[0.875rem] font-medium transition-all ${
               danger
-                ? 'border-red-500 bg-transparent text-red-400 hover:bg-red-500/10'
-                : 'border-transparent bg-wb-accent text-wb-bg hover:brightness-110'
+                ? "border-red-500 bg-transparent text-red-400 hover:bg-red-500/10"
+                : "border-transparent bg-wb-accent text-wb-bg hover:brightness-110"
             }`}
             onClick={onConfirm}
             type="button"

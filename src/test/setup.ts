@@ -1,5 +1,5 @@
-import '@testing-library/jest-dom';
-import { beforeEach } from 'vitest';
+import "@testing-library/jest-dom";
+import { beforeEach } from "vitest";
 
 // Mock localStorage
 const localStorageMock = (() => {
@@ -23,7 +23,7 @@ const localStorageMock = (() => {
   };
 })();
 
-Object.defineProperty(window, 'localStorage', {
+Object.defineProperty(window, "localStorage", {
   value: localStorageMock,
 });
 
