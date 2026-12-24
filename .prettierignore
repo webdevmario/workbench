@@ -1,5 +1,5 @@
-node_modules
+# Prettier already skips node_modules, package-lock.json and whatever .gitignore lists
+*.md
 dist
-coverage
-*.min.js
-*.min.css
+pnpm-lock.yaml
+.claude

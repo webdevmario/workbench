@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useState } from "react";
 
-import { SettingsModal } from '@/components/settings/SettingsModal';
-import { StatsModal } from '@/components/stats/StatsModal';
+import { SettingsModal } from "@/components/settings/SettingsModal";
+import { StatsModal } from "@/components/stats/StatsModal";
 
 export function Header() {
   const [showStats, setShowStats] = useState(false);
@@ -56,10 +56,7 @@ export function Header() {
       </header>
 
       <StatsModal isOpen={showStats} onClose={() => setShowStats(false)} />
-      <SettingsModal
-        isOpen={showSettings}
-        onClose={() => setShowSettings(false)}
-      />
+      <SettingsModal isOpen={showSettings} onClose={() => setShowSettings(false)} />
     </>
   );
 }

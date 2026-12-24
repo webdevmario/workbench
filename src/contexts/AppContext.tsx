@@ -1,15 +1,7 @@
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
-import type { ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import type { ReactNode } from "react";
 
-import { getDateKey, getTodayKey } from '@/services/dates';
+import { getDateKey, getTodayKey } from "@/services/dates";
 import {
   clearAllData as clearStorage,
   getCategories,
@@ -32,7 +24,7 @@ import {
   setTimeEntries as saveTimeEntries,
   clearRunningTimer,
   setRunningTimer,
-} from '@/services/storage';
+} from "@/services/storage";
 import type {
   AppView,
   FeatureToggles,
@@ -44,7 +36,7 @@ import type {
   Task,
   TimeEntry,
   ToastType,
-} from '@/types';
+} from "@/types";
 
 interface ToastMessage {
   id: number;
@@ -128,31 +120,23 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   // ── State ──
-  const [activeView, setActiveView] = useState<AppView>('timer');
-  const [featureToggles, setFeatureToggles] =
-    useState<FeatureToggles>(getFeatureToggles());
+  const [activeView, setActiveView] = useState<AppView>("timer");
+  const [featureToggles, setFeatureToggles] = useState<FeatureToggles>(getFeatureToggles());
   const [categories, setCategoriesState] = useState<string[]>(getCategories());
-  const [timeEntries, setTimeEntriesState] =
-    useState<TimeEntry[]>(getTimeEntries());
-  const [runningTimer, setRunningTimerState] = useState<RunningTimer | null>(
-    getRunningTimer()
-  );
+  const [timeEntries, setTimeEntriesState] = useState<TimeEntry[]>(getTimeEntries());
+  const [runningTimer, setRunningTimerState] = useState<RunningTimer | null>(getRunningTimer());
   const [timerViewDate, setTimerViewDate] = useState<Date>(new Date());
   const [tasks, setTasksState] = useState<Task[]>(getTasks());
   const [notes, setNotesState] = useState<Note[]>(getNotes());
-  const [ptoSettings, setPtoSettingsState] = useState<PtoSettings | null>(
-    getPtoSettings()
-  );
-  const [ptoEntries, setPtoEntriesState] =
-    useState<PtoEntry[]>(getPtoEntries());
-  const [ptoHolidays, setPtoHolidaysState] =
-    useState<Holiday[]>(getPtoHolidays());
+  const [ptoSettings, setPtoSettingsState] = useState<PtoSettings | null>(getPtoSettings());
+  const [ptoEntries, setPtoEntriesState] = useState<PtoEntry[]>(getPtoEntries());
+  const [ptoHolidays, setPtoHolidaysState] = useState<Holiday[]>(getPtoHolidays());
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
 
   const lastKnownDate = useRef(getTodayKey());
 
   // ── Toast ──
-  const showToast = useCallback((message: string, type: ToastType = '') => {
+  const showToast = useCallback((message: string, type: ToastType = "") => {
     const id = ++toastCounter;
 
     setToasts((prev) => [...prev, { id, message, type }]);
@@ -167,40 +151,37 @@ export function AppProvider({ children }: { children: ReactNode }) {
       const enabledCount = Object.values(toggles).filter(Boolean).length;
 
       if (enabledCount === 0) {
-        showToast('You need at least one feature enabled.', 'error');
+        showToast("You need at least one feature enabled.", "error");
 
         return;
       }
       saveFeatureToggles(toggles);
       setFeatureToggles(toggles);
     },
-    [showToast]
+    [showToast],
   );
 
   // ── Categories ──
-  const updateCategories = useCallback(
-    (cats: string[], renames?: Record<string, string>) => {
-      if (renames && Object.keys(renames).length > 0) {
-        const entries = getTimeEntries();
-        let changed = false;
+  const updateCategories = useCallback((cats: string[], renames?: Record<string, string>) => {
+    if (renames && Object.keys(renames).length > 0) {
+      const entries = getTimeEntries();
+      let changed = false;
 
-        entries.forEach((e) => {
-          if (renames[e.category]) {
-            e.category = renames[e.category];
-            changed = true;
-          }
-        });
-
-        if (changed) {
-          saveTimeEntries(entries);
-          setTimeEntriesState([...entries]);
+      entries.forEach((e) => {
+        if (renames[e.category]) {
+          e.category = renames[e.category];
+          changed = true;
         }
+      });
+
+      if (changed) {
+        saveTimeEntries(entries);
+        setTimeEntriesState([...entries]);
       }
-      saveCategories(cats);
-      setCategoriesState(cats);
-    },
-    []
-  );
+    }
+    saveCategories(cats);
+    setCategoriesState(cats);
+  }, []);
 
   // ── Time Entries ──
   const addTimeEntry = useCallback((entry: TimeEntry) => {
@@ -213,18 +194,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
-  const updateTimeEntry = useCallback(
-    (id: string, updates: Partial<TimeEntry>) => {
-      setTimeEntriesState((prev) => {
-        const next = prev.map((e) => (e.id === id ? { ...e, ...updates } : e));
+  const updateTimeEntry = useCallback((id: string, updates: Partial<TimeEntry>) => {
+    setTimeEntriesState((prev) => {
+      const next = prev.map((e) => (e.id === id ? { ...e, ...updates } : e));
 
-        saveTimeEntries(next);
+      saveTimeEntries(next);
 
-        return next;
-      });
-    },
-    []
-  );
+      return next;
+    });
+  }, []);
 
   const deleteTimeEntry = useCallback((id: string) => {
     setTimeEntriesState((prev) => {
@@ -240,7 +218,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const startTimer = useCallback(
     (category: string) => {
       if (runningTimer) {
-        showToast('A timer is already running. Stop it first.', 'error');
+        showToast("A timer is already running. Stop it first.", "error");
 
         return;
       }
@@ -253,7 +231,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setRunningTimer(timer);
       setRunningTimerState(timer);
     },
-    [runningTimer, showToast]
+    [runningTimer, showToast],
   );
 
   const stopTimer = useCallback(
@@ -280,16 +258,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
       clearRunningTimer();
       setRunningTimerState(null);
     },
-    [runningTimer]
+    [runningTimer],
   );
 
   // ── Tasks ──
   const addTask = useCallback((title: string, taskNotes: string) => {
     setTasksState((prev) => {
       const activeTasks = prev.filter((t) => !t.done);
-      const maxOrder = activeTasks.length
-        ? Math.max(...activeTasks.map((t) => t.order || 0))
-        : -1;
+      const maxOrder = activeTasks.length ? Math.max(...activeTasks.map((t) => t.order || 0)) : -1;
 
       const task: Task = {
         id: Date.now().toString(),
@@ -389,7 +365,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const now = new Date().toISOString();
     const note: Note = {
       id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-      body: '',
+      body: "",
       createdAt: now,
       updatedAt: now,
     };
@@ -407,9 +383,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const updateNote = useCallback((id: string, body: string) => {
     setNotesState((prev) => {
-      const next = prev.map((n) =>
-        n.id === id ? { ...n, body, updatedAt: new Date().toISOString() } : n
-      );
+      const next = prev.map((n) => (n.id === id ? { ...n, body, updatedAt: new Date().toISOString() } : n));
 
       saveNotes(next);
 
@@ -437,7 +411,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     (entry: PtoEntry) => {
       setPtoEntriesState((prev) => {
         if (prev.find((e) => e.date === entry.date)) {
-          showToast('This date is already logged', 'error');
+          showToast("This date is already logged", "error");
 
           return prev;
         }
@@ -449,7 +423,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         return next;
       });
     },
-    [showToast]
+    [showToast],
   );
 
   const addPtoEntries = useCallback((entries: PtoEntry[]) => {
@@ -498,10 +472,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
     };
 
     const blob = new Blob([JSON.stringify(data, null, 2)], {
-      type: 'application/json',
+      type: "application/json",
     });
     const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
+    const a = document.createElement("a");
 
     a.href = url;
     a.download = `workbench-export-${getDateKey(new Date())}.json`;
@@ -509,15 +483,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
-  }, [
-    categories,
-    timeEntries,
-    tasks,
-    notes,
-    ptoSettings,
-    ptoEntries,
-    ptoHolidays,
-  ]);
+  }, [categories, timeEntries, tasks, notes, ptoSettings, ptoEntries, ptoHolidays]);
 
   const importData = useCallback(
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -525,7 +491,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       // This will be handled in the Settings component with confirm dialog
       // The context just triggers a reload after import
     },
-    []
+    [],
   );
 
   const reloadAll = useCallback(() => {
@@ -563,20 +529,18 @@ export function AppProvider({ children }: { children: ReactNode }) {
       }
     };
 
-    document.addEventListener('visibilitychange', handleVisibility);
+    document.addEventListener("visibilitychange", handleVisibility);
 
     return () => {
       clearInterval(interval);
-      document.removeEventListener('visibilitychange', handleVisibility);
+      document.removeEventListener("visibilitychange", handleVisibility);
     };
   }, []);
 
   // ── Auto-switch if active view is toggled off ──
   useEffect(() => {
     if (!featureToggles[activeView]) {
-      const first = (
-        Object.entries(featureToggles) as [AppView, boolean][]
-      ).find(([, v]) => v);
+      const first = (Object.entries(featureToggles) as [AppView, boolean][]).find(([, v]) => v);
 
       if (first) {
         setActiveView(first[0]);
@@ -664,7 +628,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       importData,
       clearAllDataFn,
       reloadAll,
-    ]
+    ],
   );
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
@@ -674,7 +638,7 @@ export function useApp(): AppState {
   const ctx = useContext(AppContext);
 
   if (!ctx) {
-    throw new Error('useApp must be used within AppProvider');
+    throw new Error("useApp must be used within AppProvider");
   }
 
   return ctx;

@@ -14,18 +14,18 @@ import type {
   RunningTimer,
   Task,
   TimeEntry,
-} from '@/types';
+} from "@/types";
 
 const KEYS = {
-  categories: 'wb_categories',
-  entries: 'wb_timeEntries',
-  featureToggles: 'wb_featureToggles',
-  notes: 'wb_notes',
-  ptoEntries: 'wb_ptoEntries',
-  ptoHolidays: 'wb_ptoHolidays',
-  ptoSettings: 'wb_ptoSettings',
-  runningTimer: 'wb_runningTimer',
-  tasks: 'wb_tasks',
+  categories: "wb_categories",
+  entries: "wb_timeEntries",
+  featureToggles: "wb_featureToggles",
+  notes: "wb_notes",
+  ptoEntries: "wb_ptoEntries",
+  ptoHolidays: "wb_ptoHolidays",
+  ptoSettings: "wb_ptoSettings",
+  runningTimer: "wb_runningTimer",
+  tasks: "wb_tasks",
 } as const;
 
 // ── Generic Helpers ──
@@ -55,11 +55,11 @@ function removeItem(key: string): void {
 // ── Categories ──
 
 const DEFAULT_CATEGORIES = [
-  'Code Review',
-  'Development',
-  'Meeting',
-  'Project Management',
-  'Technical Assistance',
+  "Code Review",
+  "Development",
+  "Meeting",
+  "Project Management",
+  "Technical Assistance",
 ];
 
 // ── Data Management ──
@@ -166,24 +166,23 @@ export function normalizeNotes(raw: unknown): Note[] {
   if (Array.isArray(raw)) {
     notes = (raw as LegacyNote[])
       .map((n) => {
-        const title = n.title?.trim() ?? '';
-        const heading =
-          title && !DATE_LABEL_TITLE.test(title) ? `${title}\n` : '';
+        const title = n.title?.trim() ?? "";
+        const heading = title && !DATE_LABEL_TITLE.test(title) ? `${title}\n` : "";
         const created = n.createdAt ?? new Date().toISOString();
 
         return {
           id: n.id ?? rid(),
-          body: `${heading}${n.body ?? ''}`.trim(),
+          body: `${heading}${n.body ?? ""}`.trim(),
           createdAt: created,
           updatedAt: n.updatedAt ?? created,
         };
       })
       .filter((n) => n.body);
-  } else if (raw && typeof raw === 'object') {
+  } else if (raw && typeof raw === "object") {
     notes = Object.entries(raw as NotesMap)
-      .filter(([, body]) => typeof body === 'string' && body.trim())
+      .filter(([, body]) => typeof body === "string" && body.trim())
       .map(([dateKey, body]) => {
-        const iso = new Date(dateKey + 'T00:00:00').toISOString();
+        const iso = new Date(dateKey + "T00:00:00").toISOString();
 
         return { id: rid(), body, createdAt: iso, updatedAt: iso };
       });

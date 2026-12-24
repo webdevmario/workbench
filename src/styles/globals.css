@@ -13,7 +13,7 @@ html.scroll-locked {
 }
 
 body {
-  font-family: 'Outfit', sans-serif;
+  font-family: "Outfit", sans-serif;
   background: #0a0a0b;
   color: #e8e8ed;
   min-height: 100vh;
@@ -40,13 +40,13 @@ body {
 
 /* ── Date/Time Inputs Dark Theme ── */
 
-input[type='date'],
-input[type='time'] {
+input[type="date"],
+input[type="time"] {
   color-scheme: dark;
 }
 
-input[type='date']::-webkit-calendar-picker-indicator,
-input[type='time']::-webkit-calendar-picker-indicator {
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="time"]::-webkit-calendar-picker-indicator {
   filter: invert(0.7);
   cursor: pointer;
 }

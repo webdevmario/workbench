@@ -1,14 +1,10 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from "react";
 
-import { ConfirmDialog, Modal } from '@/components/shared';
-import { useApp } from '@/contexts/AppContext';
-import {
-  formatPtoDate,
-  formatPtoDateLong,
-  getTodayKey,
-} from '@/services/dates';
-import { getPtoDaysForYear } from '@/services/pto-constants';
-import type { Holiday, PtoEntry } from '@/types';
+import { ConfirmDialog, Modal } from "@/components/shared";
+import { useApp } from "@/contexts/AppContext";
+import { formatPtoDate, formatPtoDateLong, getTodayKey } from "@/services/dates";
+import { getPtoDaysForYear } from "@/services/pto-constants";
+import type { Holiday, PtoEntry } from "@/types";
 
 export function PtoView() {
   const { ptoSettings } = useApp();
@@ -26,15 +22,15 @@ function PtoSetup() {
   const { updatePtoSettings, showToast } = useApp();
   const [startYear, setStartYear] = useState(2026);
   const [rollover, setRollover] = useState(8);
-  const [initials, setInitials] = useState('');
-  const [supervisor, setSupervisor] = useState('');
-  const [email, setEmail] = useState('');
+  const [initials, setInitials] = useState("");
+  const [supervisor, setSupervisor] = useState("");
+  const [email, setEmail] = useState("");
 
   const years = Array.from({ length: 30 }, (_, i) => 2026 - i);
 
   const handleSetup = () => {
     if (!initials.trim() || !supervisor.trim()) {
-      showToast('Please fill in all fields', 'error');
+      showToast("Please fill in all fields", "error");
 
       return;
     }
@@ -46,7 +42,7 @@ function PtoSetup() {
       supervisorEmail: email.trim(),
       excludeRollover: true,
     });
-    showToast('PTO setup complete!', 'success');
+    showToast("PTO setup complete!", "success");
   };
 
   return (
@@ -54,8 +50,7 @@ function PtoSetup() {
       <div className="mb-4 text-5xl">📅</div>
       <h3 className="mb-3 text-xl font-semibold">Set Up PTO Tracking</h3>
       <p className="mx-auto mb-6 max-w-[400px] text-wb-text-muted">
-        Track your paid time off, see your remaining balance, and generate PTO
-        request emails.
+        Track your paid time off, see your remaining balance, and generate PTO request emails.
       </p>
       <div className="mx-auto max-w-sm space-y-4">
         <InputField label="Year Employment Started">
@@ -143,9 +138,7 @@ function PtoMain() {
   const [showManualEntryModal, setShowManualEntryModal] = useState(false);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [halfDayDates, setHalfDayDates] = useState<Set<string>>(new Set());
-  const [confirmDeleteHolidayIdx, setConfirmDeleteHolidayIdx] = useState<
-    number | null
-  >(null);
+  const [confirmDeleteHolidayIdx, setConfirmDeleteHolidayIdx] = useState<number | null>(null);
   const [editHolidayIdx, setEditHolidayIdx] = useState<number | null>(null);
 
   if (!ptoSettings) {
@@ -155,13 +148,10 @@ function PtoMain() {
   const todayKey = getTodayKey();
   const baseDays = getPtoDaysForYear(ptoSettings.startYear);
   const totalDays = baseDays + ptoSettings.rolloverDays;
-  const usedDays = ptoEntries.reduce(
-    (sum, e) => sum + (e.halfDay ? 0.5 : 1),
-    0
-  );
+  const usedDays = ptoEntries.reduce((sum, e) => sum + (e.halfDay ? 0.5 : 1), 0);
   const remainingDays = totalDays - usedDays;
   const pctDenom = ptoSettings.excludeRollover ? baseDays : totalDays;
-  const usedPct = pctDenom > 0 ? ((usedDays / pctDenom) * 100).toFixed(1) : '0';
+  const usedPct = pctDenom > 0 ? ((usedDays / pctDenom) * 100).toFixed(1) : "0";
   const usingRollover = usedDays > baseDays;
   const rolloverUsed = usingRollover ? usedDays - baseDays : 0;
   const rolloverRemaining = (ptoSettings.rolloverDays || 0) - rolloverUsed;
@@ -171,21 +161,18 @@ function PtoMain() {
 
   if (ptoEntries.length > 0) {
     const sorted = [...ptoEntries].sort((a, b) => b.date.localeCompare(a.date));
-    const lastDate = new Date(sorted[0].date + 'T00:00:00');
+    const lastDate = new Date(sorted[0].date + "T00:00:00");
     const today = new Date();
 
-    daysSinceLastPto = Math.floor(
-      (today.getTime() - lastDate.getTime()) / (1000 * 60 * 60 * 24)
-    );
+    daysSinceLastPto = Math.floor((today.getTime() - lastDate.getTime()) / (1000 * 60 * 60 * 24));
   }
 
   // Next holiday
   const nextHoliday = ptoHolidays.find((h) => h.date >= todayKey);
   const nextHolidayDays = nextHoliday
     ? Math.ceil(
-        (new Date(nextHoliday.date + 'T00:00:00').getTime() -
-          new Date(todayKey + 'T00:00:00').getTime()) /
-          (1000 * 60 * 60 * 24)
+        (new Date(nextHoliday.date + "T00:00:00").getTime() - new Date(todayKey + "T00:00:00").getTime()) /
+          (1000 * 60 * 60 * 24),
       )
     : null;
 
@@ -202,18 +189,16 @@ function PtoMain() {
   const holidayDateSet = new Set(ptoHolidays.map((h) => h.date));
   // Half-day holidays: only part of the day is off, so PTO can still be taken
   // for the remaining half.
-  const halfHolidayDateSet = new Set(
-    ptoHolidays.filter((h) => h.halfDay).map((h) => h.date)
-  );
+  const halfHolidayDateSet = new Set(ptoHolidays.filter((h) => h.halfDay).map((h) => h.date));
 
   // Calendar
   const calYear = calMonth.getFullYear();
   const calMo = calMonth.getMonth();
   const firstDay = new Date(calYear, calMo, 1).getDay();
   const daysInMonth = new Date(calYear, calMo + 1, 0).getDate();
-  const monthLabel = calMonth.toLocaleDateString('en-US', {
-    month: 'long',
-    year: 'numeric',
+  const monthLabel = calMonth.toLocaleDateString("en-US", {
+    month: "long",
+    year: "numeric",
   });
 
   const toggleDay = (dateStr: string) => {
@@ -229,7 +214,7 @@ function PtoMain() {
     const isHalfHoliday = halfHolidayDateSet.has(dateStr);
 
     // Check it's a weekday
-    const d = new Date(dateStr + 'T00:00:00');
+    const d = new Date(dateStr + "T00:00:00");
 
     if (d.getDay() === 0 || d.getDay() === 6) {
       return;
@@ -261,19 +246,14 @@ function PtoMain() {
   // Email generation
   const generateEmail = () => {
     if (selectedDays.length === 0) {
-      return '';
+      return "";
     }
     const sorted = [...selectedDays].sort();
     const dateList = sorted
-      .map(
-        (d) => formatPtoDateLong(d) + (halfDayDates.has(d) ? ' (half day)' : '')
-      )
-      .join('\n');
-    const totalDaysRequested = sorted.reduce(
-      (sum, d) => sum + (halfDayDates.has(d) ? 0.5 : 1),
-      0
-    );
-    const dayWord = totalDaysRequested === 1 ? 'day' : 'days';
+      .map((d) => formatPtoDateLong(d) + (halfDayDates.has(d) ? " (half day)" : ""))
+      .join("\n");
+    const totalDaysRequested = sorted.reduce((sum, d) => sum + (halfDayDates.has(d) ? 0.5 : 1), 0);
+    const dayWord = totalDaysRequested === 1 ? "day" : "days";
 
     return `Hi ${ptoSettings.supervisorName},\n\nI'd like to request ${totalDaysRequested} ${dayWord} of PTO:\n\n${dateList}\n\nPlease let me know if this works.\n\nThanks,\n${ptoSettings.initials}`;
   };
@@ -282,8 +262,8 @@ function PtoMain() {
     const entries: PtoEntry[] = selectedDays.sort().map((date) => ({
       id: Date.now().toString() + date,
       date,
-      type: 'vacation' as const,
-      notes: halfDayDates.has(date) ? 'Half day' : '',
+      type: "vacation" as const,
+      notes: halfDayDates.has(date) ? "Half day" : "",
       confirmedAt: new Date().toISOString(),
       ...(halfDayDates.has(date) ? { halfDay: true } : {}),
     }));
@@ -291,12 +271,9 @@ function PtoMain() {
     addPtoEntries(entries);
     setSelectedDays([]);
     setHalfDayDates(new Set());
-    const totalLogged = entries.reduce(
-      (sum, e) => sum + (e.halfDay ? 0.5 : 1),
-      0
-    );
+    const totalLogged = entries.reduce((sum, e) => sum + (e.halfDay ? 0.5 : 1), 0);
 
-    showToast(`${totalLogged} PTO day(s) logged!`, 'success');
+    showToast(`${totalLogged} PTO day(s) logged!`, "success");
   };
 
   const emailText = generateEmail();
@@ -304,52 +281,42 @@ function PtoMain() {
     ? `PTO Request – ${ptoSettings.initials} – ${selectedDays
         .sort()
         .map((d) => formatPtoDate(d))
-        .join(', ')}`
-    : '';
+        .join(", ")}`
+    : "";
 
   return (
     <div>
       {/* Stats Row */}
       <div className="mb-4 grid grid-cols-4 gap-3">
         <div className="rounded-xl border border-wb-border bg-wb-surface p-5 text-center">
-          <div className="mb-1 font-mono text-[1.75rem] font-semibold text-wb-accent">
-            {usedDays}
-          </div>
-          <div className="text-[0.75rem] uppercase tracking-wider text-wb-text-muted">
-            Days Used
-          </div>
+          <div className="mb-1 font-mono text-[1.75rem] font-semibold text-wb-accent">{usedDays}</div>
+          <div className="text-[0.75rem] uppercase tracking-wider text-wb-text-muted">Days Used</div>
         </div>
         <div
-          className={`rounded-xl border p-5 text-center ${remainingDays <= 3 ? 'border-amber-500 bg-amber-500/10' : 'border-wb-border bg-wb-surface'}`}
+          className={`rounded-xl border p-5 text-center ${remainingDays <= 3 ? "border-amber-500 bg-amber-500/10" : "border-wb-border bg-wb-surface"}`}
         >
           <div
-            className={`mb-1 font-mono text-[1.75rem] font-semibold ${remainingDays <= 3 ? 'text-amber-500' : 'text-wb-accent'}`}
+            className={`mb-1 font-mono text-[1.75rem] font-semibold ${remainingDays <= 3 ? "text-amber-500" : "text-wb-accent"}`}
           >
             {remainingDays}
           </div>
-          <div className="text-[0.75rem] uppercase tracking-wider text-wb-text-muted">
-            Days Left
-          </div>
+          <div className="text-[0.75rem] uppercase tracking-wider text-wb-text-muted">Days Left</div>
         </div>
         <div className="rounded-xl border border-wb-border bg-wb-surface p-5 text-center">
-          <div className="mb-1 font-mono text-[1.75rem] font-semibold text-wb-accent">
-            {usedPct}%
-          </div>
+          <div className="mb-1 font-mono text-[1.75rem] font-semibold text-wb-accent">{usedPct}%</div>
           <div className="text-[0.75rem] uppercase tracking-wider text-wb-text-muted">
-            Used{ptoSettings.excludeRollover ? ' (excl. rollover)' : ''}
+            Used{ptoSettings.excludeRollover ? " (excl. rollover)" : ""}
           </div>
         </div>
         <div
-          className={`rounded-xl border p-5 text-center ${usingRollover ? 'border-amber-500 bg-amber-500/10' : 'border-wb-border bg-wb-surface'}`}
+          className={`rounded-xl border p-5 text-center ${usingRollover ? "border-amber-500 bg-amber-500/10" : "border-wb-border bg-wb-surface"}`}
         >
           <div
-            className={`mb-1 font-mono text-[1.75rem] font-semibold ${usingRollover ? 'text-amber-500' : 'text-wb-accent'}`}
+            className={`mb-1 font-mono text-[1.75rem] font-semibold ${usingRollover ? "text-amber-500" : "text-wb-accent"}`}
           >
             {rolloverRemaining}
           </div>
-          <div className="text-[0.75rem] uppercase tracking-wider text-wb-text-muted">
-            Rollover Left
-          </div>
+          <div className="text-[0.75rem] uppercase tracking-wider text-wb-text-muted">Rollover Left</div>
         </div>
       </div>
 
@@ -358,9 +325,7 @@ function PtoMain() {
         <div className="mb-7 flex flex-col items-center gap-2 rounded-xl border border-wb-accent bg-gradient-to-br from-wb-accent-dim to-transparent p-7 text-center">
           <div className="text-[1.75rem]">🎉</div>
           <div className="text-[1.15rem] font-semibold">{countdownTitle}</div>
-          <div className="text-[0.8rem] text-wb-text-muted">
-            {formatPtoDateLong(nextHoliday.date)}
-          </div>
+          <div className="text-[0.8rem] text-wb-text-muted">{formatPtoDateLong(nextHoliday.date)}</div>
         </div>
       )}
 
@@ -412,9 +377,7 @@ function PtoMain() {
                     <polyline points="15 18 9 12 15 6" />
                   </svg>
                 </button>
-                <span className="min-w-[150px] text-center font-medium">
-                  {monthLabel}
-                </span>
+                <span className="min-w-[150px] text-center font-medium">{monthLabel}</span>
                 <button
                   className="rounded-md border border-wb-border px-2.5 py-1.5 text-wb-text-muted transition-all hover:border-wb-accent hover:text-wb-accent"
                   onClick={() => setCalMonth(new Date(calYear, calMo + 1))}
@@ -433,11 +396,8 @@ function PtoMain() {
                 </button>
               </div>
               <div className="grid grid-cols-7 gap-1">
-                {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map((d) => (
-                  <div
-                    className="py-1 text-center text-[0.65rem] font-medium text-wb-text-muted"
-                    key={d}
-                  >
+                {["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map((d) => (
+                  <div className="py-1 text-center text-[0.65rem] font-medium text-wb-text-muted" key={d}>
                     {d}
                   </div>
                 ))}
@@ -448,7 +408,7 @@ function PtoMain() {
                 {/* Days */}
                 {Array.from({ length: daysInMonth }, (_, i) => {
                   const day = i + 1;
-                  const dateStr = `${calYear}-${String(calMo + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                  const dateStr = `${calYear}-${String(calMo + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
                   const d = new Date(calYear, calMo, day);
                   const isWeekend = d.getDay() === 0 || d.getDay() === 6;
                   const isHoliday = holidayDateSet.has(dateStr);
@@ -458,22 +418,20 @@ function PtoMain() {
                   const isToday = dateStr === todayKey;
 
                   let cls =
-                    'relative cursor-pointer rounded-md p-1.5 text-center text-[0.75rem] transition-all ';
+                    "relative cursor-pointer rounded-md p-1.5 text-center text-[0.75rem] transition-all ";
 
                   if (isSelected) {
-                    cls += 'bg-wb-accent text-wb-bg font-semibold';
+                    cls += "bg-wb-accent text-wb-bg font-semibold";
                   } else if (isPto) {
-                    cls += 'bg-blue-500/20 text-blue-400 font-medium';
+                    cls += "bg-blue-500/20 text-blue-400 font-medium";
                   } else if (isHoliday) {
-                    cls += 'bg-wb-accent-dim text-wb-accent font-medium';
+                    cls += "bg-wb-accent-dim text-wb-accent font-medium";
                   } else if (isWeekend) {
-                    cls += 'text-wb-text-muted opacity-25 cursor-default';
+                    cls += "text-wb-text-muted opacity-25 cursor-default";
                   } else if (isToday) {
-                    cls +=
-                      'text-wb-accent font-semibold hover:bg-wb-surface-hover';
+                    cls += "text-wb-accent font-semibold hover:bg-wb-surface-hover";
                   } else {
-                    cls +=
-                      'text-wb-text-muted hover:bg-wb-surface-hover hover:text-wb-text';
+                    cls += "text-wb-text-muted hover:bg-wb-surface-hover hover:text-wb-text";
                   }
 
                   return (
@@ -482,9 +440,7 @@ function PtoMain() {
                       key={dateStr}
                       onClick={() => toggleDay(dateStr)}
                       title={
-                        isHalfHoliday
-                          ? 'Half-day holiday — click to add PTO for the other half'
-                          : undefined
+                        isHalfHoliday ? "Half-day holiday — click to add PTO for the other half" : undefined
                       }
                     >
                       {day}
@@ -503,17 +459,10 @@ function PtoMain() {
             {selectedDays.length > 0 && (
               <div className="mb-4 rounded-lg border border-wb-accent bg-wb-accent-dim p-3">
                 <div className="mb-2 text-[0.8rem] font-medium text-wb-accent">
-                  {selectedDays.reduce(
-                    (sum, d) => sum + (halfDayDates.has(d) ? 0.5 : 1),
-                    0
-                  )}{' '}
-                  day
-                  {selectedDays.reduce(
-                    (sum, d) => sum + (halfDayDates.has(d) ? 0.5 : 1),
-                    0
-                  ) !== 1
-                    ? 's'
-                    : ''}{' '}
+                  {selectedDays.reduce((sum, d) => sum + (halfDayDates.has(d) ? 0.5 : 1), 0)} day
+                  {selectedDays.reduce((sum, d) => sum + (halfDayDates.has(d) ? 0.5 : 1), 0) !== 1
+                    ? "s"
+                    : ""}{" "}
                   selected
                 </div>
                 <div className="flex flex-wrap gap-1.5">
@@ -524,9 +473,9 @@ function PtoMain() {
                       <button
                         className={`rounded-full px-2.5 py-0.5 text-[0.75rem] transition-all ${
                           halfDayDates.has(d)
-                            ? 'bg-wb-accent/40 text-wb-accent'
-                            : 'bg-wb-accent/20 text-wb-accent'
-                        } ${lockedHalf ? 'cursor-default' : ''}`}
+                            ? "bg-wb-accent/40 text-wb-accent"
+                            : "bg-wb-accent/20 text-wb-accent"
+                        } ${lockedHalf ? "cursor-default" : ""}`}
                         key={d}
                         onClick={() => {
                           // Half-day holidays are locked to a half day.
@@ -545,22 +494,16 @@ function PtoMain() {
                             return next;
                           });
                         }}
-                        title={
-                          lockedHalf
-                            ? 'Half-day holiday — PTO is limited to a half day'
-                            : undefined
-                        }
+                        title={lockedHalf ? "Half-day holiday — PTO is limited to a half day" : undefined}
                         type="button"
                       >
                         {formatPtoDate(d)}
-                        {halfDayDates.has(d) ? ' (half)' : ''}
+                        {halfDayDates.has(d) ? " (half)" : ""}
                       </button>
                     );
                   })}
                 </div>
-                <div className="mt-2 text-[0.65rem] text-wb-text-muted">
-                  Click a date to toggle half day
-                </div>
+                <div className="mt-2 text-[0.65rem] text-wb-text-muted">Click a date to toggle half day</div>
               </div>
             )}
 
@@ -580,7 +523,7 @@ function PtoMain() {
                     className="flex-1 rounded-lg border border-wb-border bg-transparent px-4 py-2.5 text-[0.875rem] font-medium text-wb-text-muted transition-all hover:bg-wb-surface hover:text-wb-text"
                     onClick={() => {
                       navigator.clipboard.writeText(emailText);
-                      showToast('Email copied!', 'success');
+                      showToast("Email copied!", "success");
                     }}
                     type="button"
                   >
@@ -595,8 +538,7 @@ function PtoMain() {
                 </div>
                 <div className="border-t border-dashed border-wb-border pt-5">
                   <p className="mb-3 text-[0.85rem] text-wb-text-muted">
-                    After sending and receiving approval, confirm to log these
-                    days:
+                    After sending and receiving approval, confirm to log these days:
                   </p>
                   <button
                     className="rounded-lg bg-wb-accent px-5 py-2.5 text-[0.875rem] font-medium text-wb-bg transition-all hover:brightness-110"
@@ -650,9 +592,7 @@ function PtoMain() {
               </button>
             </div>
             {ptoEntries.length === 0 ? (
-              <div className="py-8 text-center text-wb-text-muted">
-                No PTO entries yet
-              </div>
+              <div className="py-8 text-center text-wb-text-muted">No PTO entries yet</div>
             ) : (
               <div className="flex flex-col gap-2">
                 {[...ptoEntries]
@@ -662,9 +602,7 @@ function PtoMain() {
                       className="group flex items-center justify-between rounded-lg bg-wb-bg px-4 py-3"
                       key={entry.id}
                     >
-                      <div className="font-medium">
-                        {formatPtoDate(entry.date)}
-                      </div>
+                      <div className="font-medium">{formatPtoDate(entry.date)}</div>
                       <div className="flex items-center gap-3">
                         {entry.halfDay && (
                           <div className="rounded bg-amber-500/15 px-2 py-1 text-[0.75rem] uppercase tracking-wider text-amber-400">
@@ -739,10 +677,10 @@ function PtoMain() {
                     <div
                       className={`group relative flex items-center gap-3 rounded-lg p-3 text-[0.85rem] ${
                         isNext
-                          ? 'border border-wb-accent bg-wb-accent-dim'
+                          ? "border border-wb-accent bg-wb-accent-dim"
                           : isPast
-                            ? 'bg-wb-bg opacity-40 hover:opacity-100'
-                            : 'bg-wb-bg'
+                            ? "bg-wb-bg opacity-40 hover:opacity-100"
+                            : "bg-wb-bg"
                       }`}
                       key={`${h.date}-${idx}`}
                     >
@@ -810,8 +748,7 @@ function PtoMain() {
             </div>
             {daysSinceLastPto !== null && daysSinceLastPto > 60 && (
               <div className="mt-4 rounded-lg border border-dashed border-amber-400 bg-amber-400/10 p-3 text-center text-[0.85rem] text-amber-400">
-                ⏰ It&apos;s been {daysSinceLastPto} days since your last PTO.
-                Maybe time for a break?
+                ⏰ It&apos;s been {daysSinceLastPto} days since your last PTO. Maybe time for a break?
               </div>
             )}
           </div>
@@ -827,7 +764,7 @@ function PtoMain() {
         onSave={(settings) => {
           updatePtoSettings(settings);
           setShowSettingsModal(false);
-          showToast('PTO settings saved', 'success');
+          showToast("PTO settings saved", "success");
         }}
         settings={ptoSettings}
       />
@@ -856,7 +793,7 @@ function PtoMain() {
         onSave={(entry) => {
           addPtoEntry(entry);
           setShowManualEntryModal(false);
-          showToast('PTO entry added', 'success');
+          showToast("PTO entry added", "success");
         }}
       />
 
@@ -881,18 +818,15 @@ function PtoMain() {
         danger
         isOpen={confirmDeleteHolidayIdx !== null}
         message={
-          confirmDeleteHolidayIdx !== null &&
-          ptoHolidays[confirmDeleteHolidayIdx]
+          confirmDeleteHolidayIdx !== null && ptoHolidays[confirmDeleteHolidayIdx]
             ? `Remove "${ptoHolidays[confirmDeleteHolidayIdx].name}" from your holidays?`
-            : ''
+            : ""
         }
         okText="Delete"
         onCancel={() => setConfirmDeleteHolidayIdx(null)}
         onConfirm={() => {
           if (confirmDeleteHolidayIdx !== null) {
-            const next = ptoHolidays.filter(
-              (_, i) => i !== confirmDeleteHolidayIdx
-            );
+            const next = ptoHolidays.filter((_, i) => i !== confirmDeleteHolidayIdx);
 
             updatePtoHolidays(next);
           }
@@ -915,16 +849,14 @@ function PtoSettingsModal({
   isOpen: boolean;
   onClose: () => void;
   onSave: (s: typeof settings) => void;
-  settings: NonNullable<ReturnType<typeof useApp>['ptoSettings']>;
+  settings: NonNullable<ReturnType<typeof useApp>["ptoSettings"]>;
 }) {
   const [startYear, setStartYear] = useState(settings.startYear);
   const [rollover, setRollover] = useState(settings.rolloverDays);
   const [initials, setInitials] = useState(settings.initials);
   const [supervisor, setSupervisor] = useState(settings.supervisorName);
   const [email, setEmail] = useState(settings.supervisorEmail);
-  const [excludeRollover, setExcludeRollover] = useState(
-    settings.excludeRollover
-  );
+  const [excludeRollover, setExcludeRollover] = useState(settings.excludeRollover);
   const years = Array.from({ length: 30 }, (_, i) => 2026 - i);
 
   // Reset when opened
@@ -1003,9 +935,7 @@ function PtoSettingsModal({
             onChange={(e) => setExcludeRollover(e.target.checked)}
             type="checkbox"
           />
-          <span className="text-[0.85rem] text-wb-text-muted">
-            Exclude rollover days from percentage
-          </span>
+          <span className="text-[0.85rem] text-wb-text-muted">Exclude rollover days from percentage</span>
         </label>
       </div>
       <div className="-mx-8 -mb-8 mt-6 flex justify-end gap-3 border-t border-wb-border px-8 py-4">
@@ -1053,27 +983,27 @@ function AddHolidayModal({
   isOpen: boolean;
   onClose: () => void;
   onSave: (holidays: Holiday[]) => void;
-  showToast: (msg: string, type: 'error' | 'success') => void;
+  showToast: (msg: string, type: "error" | "success") => void;
 }) {
   const editing = editIdx !== null ? holidays[editIdx] : null;
-  const [date, setDate] = useState('');
-  const [name, setName] = useState('');
-  const [note, setNote] = useState('');
+  const [date, setDate] = useState("");
+  const [name, setName] = useState("");
+  const [note, setNote] = useState("");
   const [halfDay, setHalfDay] = useState(false);
 
   // Reset form when opened
   useMemo(() => {
     if (isOpen) {
-      setDate(editing?.date || '');
-      setName(editing?.name || '');
-      setNote(editing?.note || '');
+      setDate(editing?.date || "");
+      setName(editing?.name || "");
+      setNote(editing?.note || "");
       setHalfDay(editing?.halfDay || false);
     }
   }, [isOpen, editing]);
 
   const handleSave = () => {
     if (!date || !name.trim()) {
-      showToast('Date and name are required', 'error');
+      showToast("Date and name are required", "error");
 
       return;
     }
@@ -1089,7 +1019,7 @@ function AddHolidayModal({
       next[editIdx] = holiday;
     } else {
       if (holidays.find((h) => h.date === date)) {
-        showToast('A holiday already exists on this date', 'error');
+        showToast("A holiday already exists on this date", "error");
 
         return;
       }
@@ -1103,9 +1033,7 @@ function AddHolidayModal({
 
   return (
     <Modal className="w-full max-w-[480px]" isOpen={isOpen} onClose={onClose}>
-      <h3 className="mb-6 font-medium">
-        {editing ? 'Edit Holiday' : 'Add Holiday'}
-      </h3>
+      <h3 className="mb-6 font-medium">{editing ? "Edit Holiday" : "Add Holiday"}</h3>
       <div className="space-y-4">
         <InputField label="Date">
           <input
@@ -1141,8 +1069,7 @@ function AddHolidayModal({
             type="checkbox"
           />
           <span className="text-[0.85rem] text-wb-text-muted">
-            Half day — only part of the day off (you can still take PTO for the
-            rest)
+            Half day — only part of the day off (you can still take PTO for the rest)
           </span>
         </label>
       </div>
@@ -1159,7 +1086,7 @@ function AddHolidayModal({
           onClick={handleSave}
           type="button"
         >
-          {editing ? 'Save Changes' : 'Add Holiday'}
+          {editing ? "Save Changes" : "Add Holiday"}
         </button>
       </div>
     </Modal>
@@ -1175,10 +1102,10 @@ function ManualEntryModal({
   onClose: () => void;
   onSave: (entry: PtoEntry) => void;
 }) {
-  const [date, setDate] = useState('');
-  const [type, setType] = useState<'vacation' | 'sick'>('vacation');
+  const [date, setDate] = useState("");
+  const [type, setType] = useState<"vacation" | "sick">("vacation");
   const [halfDay, setHalfDay] = useState(false);
-  const [notes, setNotes] = useState('');
+  const [notes, setNotes] = useState("");
 
   return (
     <Modal className="w-full max-w-[480px]" isOpen={isOpen} onClose={onClose}>
@@ -1195,7 +1122,7 @@ function ManualEntryModal({
         <InputField label="Type">
           <select
             className="w-full cursor-pointer rounded-lg border border-wb-border bg-wb-bg px-4 py-3.5 pr-10 text-wb-text outline-none focus:border-wb-accent"
-            onChange={(e) => setType(e.target.value as 'vacation' | 'sick')}
+            onChange={(e) => setType(e.target.value as "vacation" | "sick")}
             value={type}
           >
             <option value="vacation">Vacation</option>
@@ -1209,9 +1136,7 @@ function ManualEntryModal({
             onChange={(e) => setHalfDay(e.target.checked)}
             type="checkbox"
           />
-          <span className="text-[0.85rem] text-wb-text-muted">
-            Half day (0.5)
-          </span>
+          <span className="text-[0.85rem] text-wb-text-muted">Half day (0.5)</span>
         </label>
         <InputField label="Notes (optional)">
           <input
@@ -1246,8 +1171,8 @@ function ManualEntryModal({
               manual: true,
               ...(halfDay ? { halfDay: true } : {}),
             });
-            setDate('');
-            setNotes('');
+            setDate("");
+            setNotes("");
             setHalfDay(false);
           }}
           type="button"
@@ -1261,18 +1186,10 @@ function ManualEntryModal({
 
 // ── Shared tiny component ──
 
-function InputField({
-  children,
-  label,
-}: {
-  children: React.ReactNode;
-  label: string;
-}) {
+function InputField({ children, label }: { children: React.ReactNode; label: string }) {
   return (
     <div className="flex flex-col gap-2">
-      <label className="text-left text-[0.75rem] uppercase tracking-widest text-wb-text-muted">
-        {label}
-      </label>
+      <label className="text-left text-[0.75rem] uppercase tracking-widest text-wb-text-muted">{label}</label>
       {children}
     </div>
   );

@@ -1,9 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState } from "react";
 
-import { Modal } from '@/components/shared';
-import { useApp } from '@/contexts/AppContext';
-import { getDateKey } from '@/services/dates';
-import type { StatsPeriod } from '@/types';
+import { Modal } from "@/components/shared";
+import { useApp } from "@/contexts/AppContext";
+import { getDateKey } from "@/services/dates";
+import type { StatsPeriod } from "@/types";
 
 interface StatsModalProps {
   isOpen: boolean;
@@ -12,7 +12,7 @@ interface StatsModalProps {
 
 export function StatsModal({ isOpen, onClose }: StatsModalProps) {
   const { timeEntries, tasks } = useApp();
-  const [period, setPeriod] = useState<StatsPeriod>('week');
+  const [period, setPeriod] = useState<StatsPeriod>("week");
 
   const stats = useMemo(() => {
     if (!timeEntries.length) {
@@ -22,19 +22,17 @@ export function StatsModal({ isOpen, onClose }: StatsModalProps) {
     const now = new Date();
     let startDate: Date;
 
-    if (period === 'week') {
+    if (period === "week") {
       startDate = new Date(now);
       startDate.setDate(startDate.getDate() - 7);
-    } else if (period === 'month') {
+    } else if (period === "month") {
       startDate = new Date(now);
       startDate.setDate(startDate.getDate() - 30);
     } else {
       startDate = new Date(0);
     }
 
-    const filtered = timeEntries.filter(
-      (e) => new Date(e.startTime) >= startDate
-    );
+    const filtered = timeEntries.filter((e) => new Date(e.startTime) >= startDate);
 
     if (!filtered.length) {
       return null;
@@ -45,8 +43,7 @@ export function StatsModal({ isOpen, onClose }: StatsModalProps) {
     const daySet = new Set<string>();
 
     filtered.forEach((e) => {
-      const duration =
-        new Date(e.endTime).getTime() - new Date(e.startTime).getTime();
+      const duration = new Date(e.endTime).getTime() - new Date(e.startTime).getTime();
 
       totalMs += duration;
       catTotals[e.category] = (catTotals[e.category] || 0) + duration;
@@ -63,15 +60,12 @@ export function StatsModal({ isOpen, onClose }: StatsModalProps) {
       const dk = getDateKey(new Date(e.startTime));
 
       if (dk !== todayKey) {
-        completedDaysMs +=
-          new Date(e.endTime).getTime() - new Date(e.startTime).getTime();
+        completedDaysMs += new Date(e.endTime).getTime() - new Date(e.startTime).getTime();
       }
     });
 
     const avgPerDay =
-      completedDays.length > 0
-        ? completedDaysMs / completedDays.length / (1000 * 60 * 60)
-        : totalHours;
+      completedDays.length > 0 ? completedDaysMs / completedDays.length / (1000 * 60 * 60) : totalHours;
 
     const completedTasks = tasks.filter((t) => {
       const taskDate = new Date(t.date);
@@ -91,26 +85,22 @@ export function StatsModal({ isOpen, onClose }: StatsModalProps) {
   }, [timeEntries, tasks, period]);
 
   return (
-    <Modal
-      className="max-h-[85vh] w-full max-w-[600px] overflow-y-auto"
-      isOpen={isOpen}
-      onClose={onClose}
-    >
+    <Modal className="max-h-[85vh] w-full max-w-[600px] overflow-y-auto" isOpen={isOpen} onClose={onClose}>
       <div className="mb-6 flex flex-col items-center gap-4">
         <h3 className="font-medium">Stats</h3>
         <div className="flex gap-1 rounded-md bg-wb-bg p-0.5">
-          {(['week', 'month', 'all'] as StatsPeriod[]).map((p) => (
+          {(["week", "month", "all"] as StatsPeriod[]).map((p) => (
             <button
               className={`w-[70px] rounded px-0 py-1.5 text-center text-[0.75rem] transition-all ${
                 period === p
-                  ? 'bg-wb-surface text-wb-text'
-                  : 'bg-transparent text-wb-text-muted hover:text-wb-text'
+                  ? "bg-wb-surface text-wb-text"
+                  : "bg-transparent text-wb-text-muted hover:text-wb-text"
               }`}
               key={p}
               onClick={() => setPeriod(p)}
               type="button"
             >
-              {p === 'week' ? 'Week' : p === 'month' ? 'Month' : 'All Time'}
+              {p === "week" ? "Week" : p === "month" ? "Month" : "All Time"}
             </button>
           ))}
         </div>
@@ -119,8 +109,8 @@ export function StatsModal({ isOpen, onClose }: StatsModalProps) {
       {!stats ? (
         <div className="py-10 text-center text-wb-text-muted">
           {!timeEntries.length
-            ? 'No time entries yet. Start tracking to see your stats!'
-            : 'No entries in this period.'}
+            ? "No time entries yet. Start tracking to see your stats!"
+            : "No entries in this period."}
         </div>
       ) : (
         <>
@@ -129,25 +119,19 @@ export function StatsModal({ isOpen, onClose }: StatsModalProps) {
               <div className="mb-1 font-mono text-2xl font-semibold text-wb-accent">
                 {stats.totalHours.toFixed(1)}h
               </div>
-              <div className="text-[0.7rem] uppercase tracking-wider text-wb-text-muted">
-                Total Time
-              </div>
+              <div className="text-[0.7rem] uppercase tracking-wider text-wb-text-muted">Total Time</div>
             </div>
             <div className="rounded-[10px] bg-wb-bg p-4 text-center">
               <div className="mb-1 font-mono text-2xl font-semibold text-wb-accent">
                 {stats.avgPerDay.toFixed(1)}h
               </div>
-              <div className="text-[0.7rem] uppercase tracking-wider text-wb-text-muted">
-                Avg / Day
-              </div>
+              <div className="text-[0.7rem] uppercase tracking-wider text-wb-text-muted">Avg / Day</div>
             </div>
             <div className="rounded-[10px] bg-wb-bg p-4 text-center">
               <div className="mb-1 font-mono text-2xl font-semibold text-wb-accent">
                 {stats.completedTasks}
               </div>
-              <div className="text-[0.7rem] uppercase tracking-wider text-wb-text-muted">
-                Tasks Done
-              </div>
+              <div className="text-[0.7rem] uppercase tracking-wider text-wb-text-muted">Tasks Done</div>
             </div>
           </div>
 

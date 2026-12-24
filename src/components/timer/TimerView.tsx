@@ -1,14 +1,9 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from "react";
 
-import { ConfirmDialog, Modal } from '@/components/shared';
-import { useApp } from '@/contexts/AppContext';
-import {
-  formatDateLabel,
-  formatTime,
-  formatTimeShort,
-  getDateKey,
-} from '@/services/dates';
-import type { TimeEntry } from '@/types';
+import { ConfirmDialog, Modal } from "@/components/shared";
+import { useApp } from "@/contexts/AppContext";
+import { formatDateLabel, formatTime, formatTimeShort, getDateKey } from "@/services/dates";
+import type { TimeEntry } from "@/types";
 
 export function TimerView() {
   const {
@@ -26,8 +21,8 @@ export function TimerView() {
     showToast,
   } = useApp();
 
-  const [category, setCategory] = useState(categories[0] || '');
-  const [elapsed, setElapsed] = useState('00:00:00');
+  const [category, setCategory] = useState(categories[0] || "");
+  const [elapsed, setElapsed] = useState("00:00:00");
   const [showEditModal, setShowEditModal] = useState(false);
   const [showAddModal, setShowAddModal] = useState(false);
   const [showCategoryModal, setShowCategoryModal] = useState(false);
@@ -39,7 +34,7 @@ export function TimerView() {
   // Timer display update
   useEffect(() => {
     if (!runningTimer) {
-      setElapsed('00:00:00');
+      setElapsed("00:00:00");
 
       return;
     }
@@ -70,11 +65,8 @@ export function TimerView() {
     () =>
       timeEntries
         .filter((e) => getDateKey(new Date(e.startTime)) === dateKey)
-        .sort(
-          (a, b) =>
-            new Date(b.startTime).getTime() - new Date(a.startTime).getTime()
-        ),
-    [timeEntries, dateKey]
+        .sort((a, b) => new Date(b.startTime).getTime() - new Date(a.startTime).getTime()),
+    [timeEntries, dateKey],
   );
 
   const { totalMs, catTotals } = useMemo(() => {
@@ -115,28 +107,25 @@ export function TimerView() {
       d.setDate(d.getDate() + delta);
       setTimerViewDate(d);
     },
-    [timerViewDate, setTimerViewDate]
+    [timerViewDate, setTimerViewDate],
   );
 
   const handleResume = useCallback(
     (entry: TimeEntry) => {
       if (runningTimer) {
-        showToast('A timer is already running. Stop it first.', 'error');
+        showToast("A timer is already running. Stop it first.", "error");
 
         return;
       }
 
       setCategory(entry.category);
       startTimer(entry.category);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: "smooth" });
     },
-    [runningTimer, startTimer, showToast]
+    [runningTimer, startTimer, showToast],
   );
 
-  const sortedCategories = useMemo(
-    () => [...categories].sort((a, b) => a.localeCompare(b)),
-    [categories]
-  );
+  const sortedCategories = useMemo(() => [...categories].sort((a, b) => a.localeCompare(b)), [categories]);
 
   // Date picker
   const openDatePicker = () => {
@@ -148,9 +137,9 @@ export function TimerView() {
   const dpMo = dpMonth.getMonth();
   const dpFirstDay = new Date(dpYear, dpMo, 1).getDay();
   const dpDaysInMonth = new Date(dpYear, dpMo + 1, 0).getDate();
-  const dpMonthLabel = dpMonth.toLocaleDateString('en-US', {
-    month: 'long',
-    year: 'numeric',
+  const dpMonthLabel = dpMonth.toLocaleDateString("en-US", {
+    month: "long",
+    year: "numeric",
   });
   const selectedDateKey = getDateKey(timerViewDate);
   const todayKey = getDateKey(new Date());
@@ -161,9 +150,7 @@ export function TimerView() {
       <section className="mb-12 rounded-2xl border border-wb-border bg-wb-surface p-8">
         <div
           className={`mb-8 text-center font-mono text-[4rem] font-medium tracking-tight transition-opacity ${
-            runningTimer
-              ? 'animate-pulse text-wb-accent opacity-100'
-              : 'text-wb-accent opacity-30'
+            runningTimer ? "animate-pulse text-wb-accent opacity-100" : "text-wb-accent opacity-30"
           }`}
         >
           {elapsed}
@@ -171,14 +158,10 @@ export function TimerView() {
 
         <div className="mb-6 flex justify-center">
           <div className="flex w-[320px] flex-col gap-2">
-            <label className="text-[0.75rem] uppercase tracking-widest text-wb-text-muted">
-              Category
-            </label>
+            <label className="text-[0.75rem] uppercase tracking-widest text-wb-text-muted">Category</label>
             <select
               className="cursor-pointer rounded-lg border border-wb-border bg-wb-bg px-4 py-3.5 pr-10 text-wb-text outline-none transition-colors focus:border-wb-accent"
-              onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
-                setCategory(e.target.value)
-              }
+              onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setCategory(e.target.value)}
               value={category}
             >
               {sortedCategories.map((c: string) => (
@@ -263,10 +246,7 @@ export function TimerView() {
 
               {showDatePicker && (
                 <>
-                  <div
-                    className="fixed inset-0 z-[89]"
-                    onClick={() => setShowDatePicker(false)}
-                  />
+                  <div className="fixed inset-0 z-[89]" onClick={() => setShowDatePicker(false)} />
                   <div className="absolute left-1/2 top-[calc(100%+8px)] z-[90] w-[280px] -translate-x-1/2 rounded-xl border border-wb-border bg-wb-surface p-4 shadow-xl shadow-black/50">
                     <div className="mb-3 flex items-center justify-between">
                       <button
@@ -285,9 +265,7 @@ export function TimerView() {
                           <polyline points="15 18 9 12 15 6" />
                         </svg>
                       </button>
-                      <span className="text-[0.85rem] font-medium">
-                        {dpMonthLabel}
-                      </span>
+                      <span className="text-[0.85rem] font-medium">{dpMonthLabel}</span>
                       <button
                         className="flex h-7 w-7 items-center justify-center rounded-md border border-wb-border text-wb-text-muted transition-all hover:border-wb-accent hover:text-wb-accent"
                         onClick={() => setDpMonth(new Date(dpYear, dpMo + 1))}
@@ -306,7 +284,7 @@ export function TimerView() {
                       </button>
                     </div>
                     <div className="grid grid-cols-7 gap-0.5">
-                      {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map((d) => (
+                      {["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map((d) => (
                         <div
                           className="py-1 text-center text-[0.65rem] font-medium text-wb-text-muted"
                           key={d}
@@ -322,22 +300,20 @@ export function TimerView() {
                       ))}
                       {Array.from({ length: dpDaysInMonth }, (_, i) => {
                         const day = i + 1;
-                        const ds = `${dpYear}-${String(dpMo + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                        const ds = `${dpYear}-${String(dpMo + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
                         const isSelected = ds === selectedDateKey;
                         const isTodayDay = ds === todayKey;
                         const hasContent = contentDates.has(ds);
 
                         let cls =
-                          'relative cursor-pointer rounded-md py-1.5 text-center text-[0.75rem] transition-all ';
+                          "relative cursor-pointer rounded-md py-1.5 text-center text-[0.75rem] transition-all ";
 
                         if (isSelected) {
-                          cls += 'bg-wb-accent text-wb-bg font-semibold';
+                          cls += "bg-wb-accent text-wb-bg font-semibold";
                         } else if (isTodayDay) {
-                          cls +=
-                            'text-wb-accent font-semibold hover:bg-wb-surface-hover';
+                          cls += "text-wb-accent font-semibold hover:bg-wb-surface-hover";
                         } else {
-                          cls +=
-                            'text-wb-text-muted hover:bg-wb-surface-hover hover:text-wb-text';
+                          cls += "text-wb-text-muted hover:bg-wb-surface-hover hover:text-wb-text";
                         }
 
                         return (
@@ -345,12 +321,8 @@ export function TimerView() {
                             className={cls}
                             key={ds}
                             onClick={() => {
-                              const parts = ds.split('-');
-                              const nd = new Date(
-                                +parts[0],
-                                +parts[1] - 1,
-                                +parts[2]
-                              );
+                              const parts = ds.split("-");
+                              const nd = new Date(+parts[0], +parts[1] - 1, +parts[2]);
 
                               setTimerViewDate(nd);
                               setShowDatePicker(false);
@@ -359,7 +331,7 @@ export function TimerView() {
                             {day}
                             {hasContent && (
                               <span
-                                className={`absolute bottom-0.5 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full ${isSelected ? 'bg-wb-bg' : 'bg-wb-accent'}`}
+                                className={`absolute bottom-0.5 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full ${isSelected ? "bg-wb-bg" : "bg-wb-accent"}`}
                               />
                             )}
                           </div>
@@ -461,13 +433,8 @@ export function TimerView() {
             {Object.entries(catTotals)
               .sort((a, b) => b[1] - a[1])
               .map(([cat, ms]) => (
-                <div
-                  className="rounded-[10px] border border-wb-border bg-wb-surface p-4"
-                  key={cat}
-                >
-                  <div className="text-[0.75rem] uppercase tracking-wider text-wb-text-muted">
-                    {cat}
-                  </div>
+                <div className="rounded-[10px] border border-wb-border bg-wb-surface p-4" key={cat}>
+                  <div className="text-[0.75rem] uppercase tracking-wider text-wb-text-muted">{cat}</div>
                   <div className="mt-1.5 font-mono text-[1.25rem] font-medium text-wb-accent">
                     {formatTime(ms)}
                   </div>
@@ -517,9 +484,7 @@ export function TimerView() {
                   <div className="text-[0.75rem] uppercase tracking-wider text-wb-accent">
                     {entry.category}
                   </div>
-                  <div className="text-right font-mono text-[0.875rem]">
-                    {formatTime(duration)}
-                  </div>
+                  <div className="text-right font-mono text-[0.875rem]">{formatTime(duration)}</div>
                   <div className="flex gap-2 opacity-0 transition-opacity group-hover:opacity-100">
                     <button
                       className="flex h-9 w-9 items-center justify-center rounded-lg border border-wb-border bg-wb-bg text-wb-text-muted transition-all hover:border-wb-accent hover:bg-wb-accent-dim hover:text-wb-accent"
@@ -615,7 +580,7 @@ export function TimerView() {
         onSave={(cats, renames) => {
           updateCategories(cats, renames);
           setShowCategoryModal(false);
-          showToast('Categories saved', 'success');
+          showToast("Categories saved", "success");
         }}
       />
       <ConfirmDialog
@@ -651,10 +616,10 @@ function EditEntryModal({
   onClose: () => void;
   onSave: (id: string, updates: Partial<TimeEntry>) => void;
 }) {
-  const [cat, setCat] = useState('');
-  const [date, setDate] = useState('');
-  const [startTime, setStartTime] = useState('');
-  const [endTime, setEndTime] = useState('');
+  const [cat, setCat] = useState("");
+  const [date, setDate] = useState("");
+  const [startTime, setStartTime] = useState("");
+  const [endTime, setEndTime] = useState("");
 
   useEffect(() => {
     if (entry) {
@@ -664,10 +629,10 @@ function EditEntryModal({
       setCat(entry.category);
       setDate(getDateKey(s));
       setStartTime(
-        `${String(s.getHours()).padStart(2, '0')}:${String(s.getMinutes()).padStart(2, '0')}:${String(s.getSeconds()).padStart(2, '0')}`
+        `${String(s.getHours()).padStart(2, "0")}:${String(s.getMinutes()).padStart(2, "0")}:${String(s.getSeconds()).padStart(2, "0")}`,
       );
       setEndTime(
-        `${String(e.getHours()).padStart(2, '0')}:${String(e.getMinutes()).padStart(2, '0')}:${String(e.getSeconds()).padStart(2, '0')}`
+        `${String(e.getHours()).padStart(2, "0")}:${String(e.getMinutes()).padStart(2, "0")}:${String(e.getSeconds()).padStart(2, "0")}`,
       );
     }
   }, [entry]);
@@ -676,9 +641,9 @@ function EditEntryModal({
     if (!entry) {
       return;
     }
-    const [year, month, day] = date.split('-').map(Number);
-    const sp = startTime.split(':').map(Number);
-    const ep = endTime.split(':').map(Number);
+    const [year, month, day] = date.split("-").map(Number);
+    const sp = startTime.split(":").map(Number);
+    const ep = endTime.split(":").map(Number);
     const sd = new Date(year, month - 1, day, sp[0], sp[1], sp[2] || 0);
     const ed = new Date(year, month - 1, day, ep[0], ep[1], ep[2] || 0);
 
@@ -693,14 +658,10 @@ function EditEntryModal({
     <Modal className="w-full max-w-[480px]" isOpen={isOpen} onClose={onClose}>
       <h3 className="mb-6 font-medium">Edit Entry</h3>
       <div className="mb-4 flex flex-col gap-2">
-        <label className="text-[0.75rem] uppercase tracking-widest text-wb-text-muted">
-          Category
-        </label>
+        <label className="text-[0.75rem] uppercase tracking-widest text-wb-text-muted">Category</label>
         <select
           className="cursor-pointer rounded-lg border border-wb-border bg-wb-bg px-4 py-3.5 pr-10 text-wb-text outline-none focus:border-wb-accent"
-          onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
-            setCat(e.target.value)
-          }
+          onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setCat(e.target.value)}
           value={cat}
         >
           {categories.map((c: string) => (
@@ -711,42 +672,30 @@ function EditEntryModal({
         </select>
       </div>
       <div className="mb-4 flex flex-col gap-2">
-        <label className="text-[0.75rem] uppercase tracking-widest text-wb-text-muted">
-          Date
-        </label>
+        <label className="text-[0.75rem] uppercase tracking-widest text-wb-text-muted">Date</label>
         <input
           className="rounded-lg border border-wb-border bg-wb-bg px-4 py-3.5 text-wb-text outline-none focus:border-wb-accent"
-          onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-            setDate(e.target.value)
-          }
+          onChange={(e: React.ChangeEvent<HTMLInputElement>) => setDate(e.target.value)}
           type="date"
           value={date}
         />
       </div>
       <div className="grid grid-cols-2 gap-4">
         <div className="flex flex-col gap-2">
-          <label className="text-[0.75rem] uppercase tracking-widest text-wb-text-muted">
-            Start Time
-          </label>
+          <label className="text-[0.75rem] uppercase tracking-widest text-wb-text-muted">Start Time</label>
           <input
             className="rounded-lg border border-wb-border bg-wb-bg px-4 py-3.5 text-wb-text outline-none focus:border-wb-accent"
-            onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-              setStartTime(e.target.value)
-            }
+            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setStartTime(e.target.value)}
             step="1"
             type="time"
             value={startTime}
           />
         </div>
         <div className="flex flex-col gap-2">
-          <label className="text-[0.75rem] uppercase tracking-widest text-wb-text-muted">
-            End Time
-          </label>
+          <label className="text-[0.75rem] uppercase tracking-widest text-wb-text-muted">End Time</label>
           <input
             className="rounded-lg border border-wb-border bg-wb-bg px-4 py-3.5 text-wb-text outline-none focus:border-wb-accent"
-            onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-              setEndTime(e.target.value)
-            }
+            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEndTime(e.target.value)}
             step="1"
             type="time"
             value={endTime}
@@ -786,36 +735,36 @@ function AddEntryModal({
   isOpen: boolean;
   onClose: () => void;
   onSave: (entry: TimeEntry) => void;
-  showToast: (msg: string, type: 'error') => void;
+  showToast: (msg: string, type: "error") => void;
 }) {
-  const [cat, setCat] = useState(categories[0] || '');
+  const [cat, setCat] = useState(categories[0] || "");
   const [date, setDate] = useState(defaultDate);
-  const [startTime, setStartTime] = useState('09:00');
-  const [endTime, setEndTime] = useState('10:00');
+  const [startTime, setStartTime] = useState("09:00");
+  const [endTime, setEndTime] = useState("10:00");
 
   useEffect(() => {
     if (isOpen) {
       setDate(defaultDate);
-      setStartTime('09:00');
-      setEndTime('10:00');
-      setCat(categories[0] || '');
+      setStartTime("09:00");
+      setEndTime("10:00");
+      setCat(categories[0] || "");
     }
   }, [isOpen, defaultDate, categories]);
 
   const handleSave = () => {
     if (!date || !startTime || !endTime) {
-      showToast('Please fill in date and times', 'error');
+      showToast("Please fill in date and times", "error");
 
       return;
     }
-    const [year, month, day] = date.split('-').map(Number);
-    const [sh, sm] = startTime.split(':').map(Number);
-    const [eh, em] = endTime.split(':').map(Number);
+    const [year, month, day] = date.split("-").map(Number);
+    const [sh, sm] = startTime.split(":").map(Number);
+    const [eh, em] = endTime.split(":").map(Number);
     const sd = new Date(year, month - 1, day, sh, sm, 0);
     const ed = new Date(year, month - 1, day, eh, em, 0);
 
     if (ed <= sd) {
-      showToast('End time must be after start time', 'error');
+      showToast("End time must be after start time", "error");
 
       return;
     }
@@ -831,14 +780,10 @@ function AddEntryModal({
     <Modal className="w-full max-w-[480px]" isOpen={isOpen} onClose={onClose}>
       <h3 className="mb-6 font-medium">Add Time Entry</h3>
       <div className="mb-4 flex flex-col gap-2">
-        <label className="text-[0.75rem] uppercase tracking-widest text-wb-text-muted">
-          Category
-        </label>
+        <label className="text-[0.75rem] uppercase tracking-widest text-wb-text-muted">Category</label>
         <select
           className="cursor-pointer rounded-lg border border-wb-border bg-wb-bg px-4 py-3.5 pr-10 text-wb-text outline-none focus:border-wb-accent"
-          onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
-            setCat(e.target.value)
-          }
+          onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setCat(e.target.value)}
           value={cat}
         >
           {categories.map((c: string) => (
@@ -849,41 +794,29 @@ function AddEntryModal({
         </select>
       </div>
       <div className="mb-4 flex flex-col gap-2">
-        <label className="text-[0.75rem] uppercase tracking-widest text-wb-text-muted">
-          Date
-        </label>
+        <label className="text-[0.75rem] uppercase tracking-widest text-wb-text-muted">Date</label>
         <input
           className="rounded-lg border border-wb-border bg-wb-bg px-4 py-3.5 text-wb-text outline-none focus:border-wb-accent"
-          onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-            setDate(e.target.value)
-          }
+          onChange={(e: React.ChangeEvent<HTMLInputElement>) => setDate(e.target.value)}
           type="date"
           value={date}
         />
       </div>
       <div className="grid grid-cols-2 gap-4">
         <div className="flex flex-col gap-2">
-          <label className="text-[0.75rem] uppercase tracking-widest text-wb-text-muted">
-            Start Time
-          </label>
+          <label className="text-[0.75rem] uppercase tracking-widest text-wb-text-muted">Start Time</label>
           <input
             className="rounded-lg border border-wb-border bg-wb-bg px-4 py-3.5 text-wb-text outline-none focus:border-wb-accent"
-            onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-              setStartTime(e.target.value)
-            }
+            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setStartTime(e.target.value)}
             type="time"
             value={startTime}
           />
         </div>
         <div className="flex flex-col gap-2">
-          <label className="text-[0.75rem] uppercase tracking-widest text-wb-text-muted">
-            End Time
-          </label>
+          <label className="text-[0.75rem] uppercase tracking-widest text-wb-text-muted">End Time</label>
           <input
             className="rounded-lg border border-wb-border bg-wb-bg px-4 py-3.5 text-wb-text outline-none focus:border-wb-accent"
-            onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-              setEndTime(e.target.value)
-            }
+            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEndTime(e.target.value)}
             type="time"
             value={endTime}
           />
@@ -921,16 +854,12 @@ function CategoryModal({
   onSave: (cats: string[], renames: Record<string, string>) => void;
 }) {
   const [rows, setRows] = useState<{ original: string; value: string }[]>([]);
-  const [newCat, setNewCat] = useState('');
+  const [newCat, setNewCat] = useState("");
 
   useEffect(() => {
     if (isOpen) {
-      setRows(
-        [...categories]
-          .sort((a, b) => a.localeCompare(b))
-          .map((c) => ({ original: c, value: c }))
-      );
-      setNewCat('');
+      setRows([...categories].sort((a, b) => a.localeCompare(b)).map((c) => ({ original: c, value: c })));
+      setNewCat("");
     }
   }, [isOpen, categories]);
 
@@ -938,8 +867,8 @@ function CategoryModal({
     if (!newCat.trim()) {
       return;
     }
-    setRows((prev) => [...prev, { original: '', value: newCat.trim() }]);
-    setNewCat('');
+    setRows((prev) => [...prev, { original: "", value: newCat.trim() }]);
+    setNewCat("");
   };
 
   const handleSave = () => {
@@ -961,20 +890,14 @@ function CategoryModal({
   };
 
   return (
-    <Modal
-      className="flex h-[640px] w-full max-w-[480px] flex-col"
-      isOpen={isOpen}
-      onClose={onClose}
-    >
+    <Modal className="flex h-[640px] w-full max-w-[480px] flex-col" isOpen={isOpen} onClose={onClose}>
       <h3 className="mb-6 flex-shrink-0 font-medium">Manage Categories</h3>
       <div className="mb-6 flex flex-shrink-0 gap-2 border-b border-wb-border pb-5">
         <input
           className="flex-1 rounded-md border border-wb-border bg-wb-bg px-3 py-2 text-[0.875rem] text-wb-text outline-none focus:border-wb-accent"
-          onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-            setNewCat(e.target.value)
-          }
+          onChange={(e: React.ChangeEvent<HTMLInputElement>) => setNewCat(e.target.value)}
           onKeyDown={(e: React.KeyboardEvent) => {
-            if (e.key === 'Enter') {
+            if (e.key === "Enter") {
               e.preventDefault();
               addCategory();
             }
@@ -993,29 +916,21 @@ function CategoryModal({
       </div>
       <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto">
         {rows.length === 0 ? (
-          <div className="py-4 text-center text-[0.85rem] text-wb-text-muted">
-            No categories yet
-          </div>
+          <div className="py-4 text-center text-[0.85rem] text-wb-text-muted">No categories yet</div>
         ) : (
           rows.map((row, i) => (
             <div className="flex items-center gap-2.5" key={i}>
               <input
                 className="flex-1 rounded-md border border-wb-border bg-wb-bg px-3 py-2 text-[0.875rem] text-wb-text outline-none focus:border-wb-accent"
                 onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
-                  setRows((prev) =>
-                    prev.map((r, j) =>
-                      j === i ? { ...r, value: e.target.value } : r
-                    )
-                  );
+                  setRows((prev) => prev.map((r, j) => (j === i ? { ...r, value: e.target.value } : r)));
                 }}
                 type="text"
                 value={row.value}
               />
               <button
                 className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg border border-wb-border bg-wb-bg text-wb-text-muted transition-all hover:border-wb-danger hover:text-wb-danger"
-                onClick={() =>
-                  setRows((prev) => prev.filter((_, j) => j !== i))
-                }
+                onClick={() => setRows((prev) => prev.filter((_, j) => j !== i))}
                 type="button"
               >
                 <svg
