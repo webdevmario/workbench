@@ -30,7 +30,7 @@ describe("Storage Service", () => {
 
       expect(cats).toContain("Development");
       expect(cats).toContain("Meeting");
-      expect(cats.length).toBe(6);
+      expect(cats.length).toBe(5);
     });
 
     it("saves and retrieves categories", () => {
@@ -136,8 +136,8 @@ describe("Storage Service", () => {
 
       expect(Array.isArray(result)).toBe(true);
       expect(result).toHaveLength(1);
-      expect(result[0].body).toBe("Legacy content");
-      expect(result[0].id).toBeTruthy();
+      expect(result[0]?.body).toBe("Legacy content");
+      expect(result[0]?.id).toBeTruthy();
       expect(Array.isArray(getNotes())).toBe(true);
     });
 
@@ -159,9 +159,9 @@ describe("Storage Service", () => {
       const result = getNotes();
 
       // Meaningful title folds into the body; color is dropped.
-      expect(result[0].body).toBe("Groceries\nMilk");
-      expect("title" in result[0]).toBe(false);
-      expect("color" in result[0]).toBe(false);
+      expect(result[0]?.body).toBe("Groceries\nMilk");
+      expect("title" in (result[0] ?? {})).toBe(false);
+      expect("color" in (result[0] ?? {})).toBe(false);
     });
   });
 

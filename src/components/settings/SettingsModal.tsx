@@ -2,21 +2,7 @@ import { useCallback, useRef, useState } from "react";
 
 import { ConfirmDialog, Modal } from "@/components/shared";
 import { useApp } from "@/contexts/AppContext";
-import {
-  getCategories,
-  getNotes,
-  getPtoEntries,
-  getTasks,
-  getTimeEntries,
-  normalizeNotes,
-  setCategories,
-  setNotes,
-  setPtoEntries,
-  setPtoHolidays,
-  setPtoSettings,
-  setTasks,
-  setTimeEntries,
-} from "@/services/storage";
+import { importData } from "@/services/import-data";
 import type { FeatureToggles } from "@/types";
 
 interface SettingsModalProps {
@@ -25,6 +11,18 @@ interface SettingsModalProps {
 }
 
 type SettingsTab = "features" | "data" | "shortcuts" | "danger";
+
+const SHORTCUTS: [string, string][] = [
+  ["Search notes", "⌘ /"],
+  ["New task", "⌘ K"],
+  ["New note", "⌘ J"],
+  ["Switch to Time Tracker", "⌘ 1"],
+  ["Switch to Tasks", "⌘ 2"],
+  ["Switch to Notes", "⌘ 3"],
+  ["Switch to PTO", "⌘ 4"],
+  ["Save (in any modal)", "⌘ S"],
+  ["Save & close note", "⌘ ↩"],
+];
 
 export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
   const { featureToggles, updateFeatureToggles, exportData, clearAllData, reloadAll, showToast } = useApp();
@@ -41,91 +39,27 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
     [featureToggles, updateFeatureToggles],
   );
 
-  const handleImport = useCallback(
-    (event: React.ChangeEvent<HTMLInputElement>) => {
-      const file = event.target.files?.[0];
+  const handleImport = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const input = event.target;
+    const file = input.files?.[0];
 
-      if (!file) {
-        return;
-      }
+    if (!file) {
+      return;
+    }
 
-      const reader = new FileReader();
-
-      reader.onload = (e) => {
-        try {
-          const data = JSON.parse(e.target?.result as string);
-          const hasEntries = data.entries && Array.isArray(data.entries);
-          const hasTasks = data.tasks && Array.isArray(data.tasks);
-          const hasNotes = data.notes && typeof data.notes === "object";
-          const hasPto = data.pto && typeof data.pto === "object";
-
-          if (!hasEntries && !hasTasks && !hasNotes && !hasPto) {
-            showToast("Invalid file: no data found", "error");
-
-            return;
-          }
-
-          // Merge logic
-          if (hasEntries) {
-            const existing = getTimeEntries();
-            const ids = new Set(existing.map((e) => e.id));
-
-            setTimeEntries([...existing, ...data.entries.filter((e: { id: string }) => !ids.has(e.id))]);
-          }
-
-          if (hasTasks) {
-            const existing = getTasks();
-            const ids = new Set(existing.map((t) => t.id));
-
-            setTasks([...existing, ...data.tasks.filter((t: { id: string }) => !ids.has(t.id))]);
-          }
-
-          if (data.categories) {
-            setCategories([...new Set([...getCategories(), ...data.categories])]);
-          }
-
-          if (hasNotes) {
-            // normalizeNotes handles every historical shape (date-keyed object,
-            // old v5 Note[], current Note[]).
-            const incoming = normalizeNotes(data.notes);
-            const existing = getNotes();
-            const ids = new Set(existing.map((n) => n.id));
-
-            setNotes([...existing, ...incoming.filter((n) => !ids.has(n.id))]);
-          }
-
-          if (hasPto) {
-            if (data.pto.entries) {
-              const existing = getPtoEntries();
-              const ids = new Set(existing.map((e) => e.id));
-
-              setPtoEntries([...existing, ...data.pto.entries.filter((e: { id: string }) => !ids.has(e.id))]);
-            }
-
-            if (data.pto.settings) {
-              setPtoSettings(data.pto.settings);
-            }
-
-            if (data.pto.holidays && data.pto.holidays.length > 0) {
-              setPtoHolidays(data.pto.holidays);
-            }
-          }
-
-          reloadAll();
-          showToast("Import complete!", "success");
-        } catch (err) {
-          showToast("Error: " + (err instanceof Error ? err.message : "Unknown"), "error");
-        }
-      };
-
-      reader.readAsText(file);
-
-      if (event.target) {
-        event.target.value = "";
-      }
-    },
-    [reloadAll, showToast],
-  );
+    try {
+      importData(await file.text());
+      reloadAll();
+      showToast("Import complete!", "success");
+    } catch (err) {
+      console.warn("Import failed", err);
+      showToast(
+        err instanceof Error ? err.message : "Couldn't open that file. Nothing was imported.",
+        "error",
+      );
+    }
+    input.value = "";
+  };
 
   const handleClear = useCallback(() => {
     clearAllData();
@@ -184,7 +118,12 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
 
   return (
     <>
-      <Modal className="flex h-[560px] w-full max-w-[520px] flex-col" isOpen={isOpen} onClose={onClose}>
+      <Modal
+        label="Settings"
+        className="flex h-[560px] w-full max-w-[520px] flex-col"
+        isOpen={isOpen}
+        onClose={onClose}
+      >
         <h3 className="mb-0 flex-shrink-0 font-medium">Settings</h3>
 
         {/* Tabs */}
@@ -229,7 +168,11 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                       {f.icon}
                       <span className="text-wb-text">{f.label}</span>
                     </span>
-                    <div
+                    <button
+                      aria-checked={featureToggles[f.key]}
+                      aria-label={f.label}
+                      role="switch"
+                      type="button"
                       className={`relative h-[22px] w-10 flex-shrink-0 rounded-full transition-colors ${
                         featureToggles[f.key] ? "bg-wb-accent-dim" : "bg-wb-border"
                       }`}
@@ -240,7 +183,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                           featureToggles[f.key] ? "left-[21px] bg-wb-accent" : "left-[3px] bg-wb-text-muted"
                         }`}
                       />
-                    </div>
+                    </button>
                   </label>
                 ))}
               </div>
@@ -265,7 +208,14 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                   Export Data
                 </button>
               </div>
-              <input accept=".json" className="hidden" onChange={handleImport} ref={importRef} type="file" />
+              <input
+                accept=".json"
+                className="hidden"
+                aria-label="Import a Workbench export"
+                onChange={(e) => void handleImport(e)}
+                ref={importRef}
+                type="file"
+              />
               <p className="mt-3 text-[0.8rem] text-wb-text-muted opacity-70">
                 Export creates a backup of all your time entries, tasks, notes, categories, and PTO data.
               </p>
@@ -274,17 +224,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
 
           {activeTab === "shortcuts" && (
             <div className="flex flex-col">
-              {[
-                ["Search notes", "⌘ /"],
-                ["New task", "⌘ K"],
-                ["New note", "⌘ J"],
-                ["Switch to Time Tracker", "⌘ 1"],
-                ["Switch to Tasks", "⌘ 2"],
-                ["Switch to Notes", "⌘ 3"],
-                ["Switch to PTO", "⌘ 4"],
-                ["Save (in any modal)", "⌘ S"],
-                ["Save & close note", "⌘ ↩"],
-              ].map(([label, keys]) => (
+              {SHORTCUTS.map(([label, keys]) => (
                 <div
                   className="flex items-center justify-between border-b border-wb-border py-2.5 last:border-b-0"
                   key={label}

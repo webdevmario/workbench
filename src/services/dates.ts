@@ -91,7 +91,5 @@ export function getTodayKey(): string {
 }
 
 export function parseDateKey(dateStr: string): Date {
-  const [year, month, day] = dateStr.split("-").map(Number);
-
-  return new Date(year, month - 1, day);
+  return new Date(`${dateStr}T00:00`);
 }

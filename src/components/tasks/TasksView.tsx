@@ -7,18 +7,18 @@ import type { TaskFilter } from "@/types";
 
 // Cool → warm by age: a fresh task is calm teal; the longer it lingers, the
 // warmer (and more attention-grabbing) its accent bar becomes.
+const OLDEST_COLOR = "#ef4444"; // a week+: red
 const AGE_COLORS: { maxDays: number; color: string }[] = [
   { maxDays: 0, color: "#00c49a" }, // today — teal
   { maxDays: 2, color: "#60a5fa" }, // a couple days — blue
   { maxDays: 4, color: "#fbbf24" }, // mid-week — amber
   { maxDays: 6, color: "#fb923c" }, // getting stale — orange
-  { maxDays: Infinity, color: "#ef4444" }, // a week+ — red
 ];
 
 function getTaskColor(createdAt: string): string {
   const ageDays = Math.floor((Date.now() - new Date(createdAt).getTime()) / 86400000);
 
-  return AGE_COLORS.find((stop) => ageDays <= stop.maxDays)?.color ?? AGE_COLORS[AGE_COLORS.length - 1].color;
+  return AGE_COLORS.find((stop) => ageDays <= stop.maxDays)?.color ?? OLDEST_COLOR;
 }
 
 export function TasksView() {
@@ -294,6 +294,7 @@ export function TasksView() {
                       ? "border-wb-accent bg-wb-accent text-wb-bg"
                       : "border-wb-border bg-transparent text-transparent hover:border-wb-accent"
                   }`}
+                  aria-label={task.done ? `Mark "${task.title}" not done` : `Mark "${task.title}" done`}
                   onClick={() => handleToggle(task.id)}
                   type="button"
                 >
@@ -341,6 +342,7 @@ export function TasksView() {
                       setEditTitle(task.title);
                       setEditNotes(task.notes || "");
                     }}
+                    aria-label={`Edit "${task.title}"`}
                     title="Edit"
                     type="button"
                   >
@@ -359,6 +361,7 @@ export function TasksView() {
                   <button
                     className="flex h-9 w-9 items-center justify-center rounded-lg border border-wb-border bg-wb-bg text-wb-text-muted transition-all hover:border-wb-danger hover:text-wb-danger"
                     onClick={() => setConfirmDelete(task.id)}
+                    aria-label={`Delete "${task.title}"`}
                     title="Delete"
                     type="button"
                   >
@@ -415,11 +418,22 @@ export function TasksView() {
       )}
 
       {/* Edit Task Modal */}
-      <Modal className="w-full max-w-[480px]" isOpen={!!editingId} onClose={() => setEditingId(null)}>
+      <Modal
+        className="w-full max-w-[480px]"
+        isOpen={!!editingId}
+        label="Edit Task"
+        onClose={() => setEditingId(null)}
+      >
         <h3 className="mb-6 font-medium">Edit Task</h3>
         <div className="mb-4 flex flex-col gap-2">
-          <label className="text-[0.75rem] uppercase tracking-widest text-wb-text-muted">Task</label>
+          <label
+            className="text-[0.75rem] uppercase tracking-widest text-wb-text-muted"
+            htmlFor="edit-task-task"
+          >
+            Task
+          </label>
           <input
+            id="edit-task-task"
             className="rounded-lg border border-wb-border bg-wb-bg px-4 py-3.5 text-wb-text outline-none focus:border-wb-accent"
             onChange={(e) => setEditTitle(e.target.value)}
             type="text"
@@ -427,8 +441,14 @@ export function TasksView() {
           />
         </div>
         <div className="mb-4 flex flex-col gap-2">
-          <label className="text-[0.75rem] uppercase tracking-widest text-wb-text-muted">Notes</label>
+          <label
+            className="text-[0.75rem] uppercase tracking-widest text-wb-text-muted"
+            htmlFor="edit-task-notes"
+          >
+            Notes
+          </label>
           <textarea
+            id="edit-task-notes"
             className="resize-y rounded-lg border border-wb-border bg-wb-bg px-4 py-3.5 text-wb-text outline-none focus:border-wb-accent"
             onChange={(e) => setEditNotes(e.target.value)}
             rows={3}

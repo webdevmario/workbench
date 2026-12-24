@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useState } from "react";
 
 import { ConfirmDialog, Modal } from "@/components/shared";
 import { useApp } from "@/contexts/AppContext";
@@ -160,8 +160,8 @@ function PtoMain() {
   let daysSinceLastPto: number | null = null;
 
   if (ptoEntries.length > 0) {
-    const sorted = [...ptoEntries].sort((a, b) => b.date.localeCompare(a.date));
-    const lastDate = new Date(sorted[0].date + "T00:00:00");
+    const lastKey = ptoEntries.map((e) => e.date).reduce((a, b) => (a > b ? a : b));
+    const lastDate = new Date(lastKey + "T00:00:00");
     const today = new Date();
 
     daysSinceLastPto = Math.floor((today.getTime() - lastDate.getTime()) / (1000 * 60 * 60 * 24));
@@ -259,7 +259,7 @@ function PtoMain() {
   };
 
   const confirmPtoRequest = () => {
-    const entries: PtoEntry[] = selectedDays.sort().map((date) => ({
+    const entries: PtoEntry[] = [...selectedDays].sort().map((date) => ({
       id: Date.now().toString() + date,
       date,
       type: "vacation" as const,
@@ -277,8 +277,19 @@ function PtoMain() {
   };
 
   const emailText = generateEmail();
+
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(emailText);
+      showToast("Email copied!", "success");
+    } catch (err) {
+      console.warn("Couldn't copy the email", err);
+      showToast("Couldn't copy. Select the text above and copy it.", "error");
+    }
+  };
+
   const emailSubject = selectedDays.length
-    ? `PTO Request – ${ptoSettings.initials} – ${selectedDays
+    ? `PTO Request – ${ptoSettings.initials} – ${[...selectedDays]
         .sort()
         .map((d) => formatPtoDate(d))
         .join(", ")}`
@@ -363,6 +374,7 @@ function PtoMain() {
               <div className="mb-4 flex items-center justify-center gap-5">
                 <button
                   className="rounded-md border border-wb-border px-2.5 py-1.5 text-wb-text-muted transition-all hover:border-wb-accent hover:text-wb-accent"
+                  aria-label="Previous month"
                   onClick={() => setCalMonth(new Date(calYear, calMo - 1))}
                   type="button"
                 >
@@ -380,6 +392,7 @@ function PtoMain() {
                 <span className="min-w-[150px] text-center font-medium">{monthLabel}</span>
                 <button
                   className="rounded-md border border-wb-border px-2.5 py-1.5 text-wb-text-muted transition-all hover:border-wb-accent hover:text-wb-accent"
+                  aria-label="Next month"
                   onClick={() => setCalMonth(new Date(calYear, calMo + 1))}
                   type="button"
                 >
@@ -435,7 +448,10 @@ function PtoMain() {
                   }
 
                   return (
-                    <div
+                    <button
+                      aria-label={formatPtoDateLong(dateStr)}
+                      aria-pressed={isSelected}
+                      type="button"
                       className={cls}
                       key={dateStr}
                       onClick={() => toggleDay(dateStr)}
@@ -449,7 +465,7 @@ function PtoMain() {
                           ½
                         </span>
                       )}
-                    </div>
+                    </button>
                   );
                 })}
               </div>
@@ -521,10 +537,7 @@ function PtoMain() {
                 <div className="flex gap-3">
                   <button
                     className="flex-1 rounded-lg border border-wb-border bg-transparent px-4 py-2.5 text-[0.875rem] font-medium text-wb-text-muted transition-all hover:bg-wb-surface hover:text-wb-text"
-                    onClick={() => {
-                      navigator.clipboard.writeText(emailText);
-                      showToast("Email copied!", "success");
-                    }}
+                    onClick={() => void copyEmail()}
                     type="button"
                   >
                     Copy Email
@@ -614,6 +627,7 @@ function PtoMain() {
                         </div>
                         <button
                           className="flex h-7 w-7 items-center justify-center rounded-md border border-wb-border text-wb-text-muted opacity-0 transition-all hover:border-wb-danger hover:text-wb-danger group-hover:opacity-100"
+                          aria-label={`Delete ${formatPtoDate(entry.date)}`}
                           onClick={() => setConfirmDeleteId(entry.id)}
                           type="button"
                         >
@@ -644,6 +658,7 @@ function PtoMain() {
               <h4 className="text-[0.9rem] font-semibold">2026 Holidays</h4>
               <button
                 className="flex h-7 w-7 items-center justify-center rounded-md border border-wb-border text-wb-text-muted transition-all hover:border-wb-accent hover:text-wb-accent"
+                aria-label="Add holiday"
                 onClick={() => {
                   setEditHolidayIdx(null);
                   setShowAddHolidayModal(true);
@@ -705,6 +720,7 @@ function PtoMain() {
                       <div className="flex flex-shrink-0 gap-0.5 opacity-0 transition-opacity group-hover:opacity-100">
                         <button
                           className="flex h-6 w-6 items-center justify-center rounded border border-wb-border text-wb-text-muted transition-all hover:border-wb-accent hover:text-wb-accent"
+                          aria-label={`Edit ${h.name}`}
                           onClick={() => {
                             setEditHolidayIdx(idx);
                             setShowAddHolidayModal(true);
@@ -725,6 +741,7 @@ function PtoMain() {
                         </button>
                         <button
                           className="flex h-6 w-6 items-center justify-center rounded border border-wb-border text-wb-text-muted transition-all hover:border-wb-danger hover:text-wb-danger"
+                          aria-label={`Delete ${h.name}`}
                           onClick={() => setConfirmDeleteHolidayIdx(idx)}
                           type="button"
                         >
@@ -770,31 +787,38 @@ function PtoMain() {
       />
 
       {/* Add/Edit Holiday Modal */}
-      <AddHolidayModal
-        editIdx={editHolidayIdx}
-        holidays={ptoHolidays}
-        isOpen={showAddHolidayModal}
-        onClose={() => {
-          setShowAddHolidayModal(false);
-          setEditHolidayIdx(null);
-        }}
-        onSave={(holidays) => {
-          updatePtoHolidays(holidays);
-          setShowAddHolidayModal(false);
-          setEditHolidayIdx(null);
-        }}
-        showToast={showToast}
-      />
+      {showAddHolidayModal && (
+        <AddHolidayModal
+          editIdx={editHolidayIdx}
+          holidays={ptoHolidays}
+          onClose={() => {
+            setShowAddHolidayModal(false);
+            setEditHolidayIdx(null);
+          }}
+          onSave={(holidays) => {
+            updatePtoHolidays(holidays);
+            setShowAddHolidayModal(false);
+            setEditHolidayIdx(null);
+          }}
+          showToast={showToast}
+        />
+      )}
 
       {/* Manual PTO Entry Modal */}
       <ManualEntryModal
         isOpen={showManualEntryModal}
         onClose={() => setShowManualEntryModal(false)}
         onSave={(entry) => {
-          addPtoEntry(entry);
-          setShowManualEntryModal(false);
-          showToast("PTO entry added", "success");
+          const added = addPtoEntry(entry);
+
+          if (added) {
+            setShowManualEntryModal(false);
+            showToast("PTO entry added", "success");
+          }
+
+          return added;
         }}
+        showToast={showToast}
       />
 
       {/* Delete PTO Entry Confirm */}
@@ -871,6 +895,7 @@ function PtoSettingsModal({
 
   return (
     <Modal
+      label="PTO Settings"
       className="w-full max-w-[480px]"
       isOpen={isOpen}
       onClose={() => {
@@ -973,33 +998,21 @@ function PtoSettingsModal({
 function AddHolidayModal({
   editIdx,
   holidays,
-  isOpen,
   onClose,
   onSave,
   showToast,
 }: {
   editIdx: number | null;
   holidays: Holiday[];
-  isOpen: boolean;
   onClose: () => void;
   onSave: (holidays: Holiday[]) => void;
   showToast: (msg: string, type: "error" | "success") => void;
 }) {
   const editing = editIdx !== null ? holidays[editIdx] : null;
-  const [date, setDate] = useState("");
-  const [name, setName] = useState("");
-  const [note, setNote] = useState("");
-  const [halfDay, setHalfDay] = useState(false);
-
-  // Reset form when opened
-  useMemo(() => {
-    if (isOpen) {
-      setDate(editing?.date || "");
-      setName(editing?.name || "");
-      setNote(editing?.note || "");
-      setHalfDay(editing?.halfDay || false);
-    }
-  }, [isOpen, editing]);
+  const [date, setDate] = useState(editing?.date ?? "");
+  const [name, setName] = useState(editing?.name ?? "");
+  const [note, setNote] = useState(editing?.note ?? "");
+  const [halfDay, setHalfDay] = useState(editing?.halfDay ?? false);
 
   const handleSave = () => {
     if (!date || !name.trim()) {
@@ -1032,7 +1045,12 @@ function AddHolidayModal({
   };
 
   return (
-    <Modal className="w-full max-w-[480px]" isOpen={isOpen} onClose={onClose}>
+    <Modal
+      label={editing ? "Edit Holiday" : "Add Holiday"}
+      className="w-full max-w-[480px]"
+      isOpen
+      onClose={onClose}
+    >
       <h3 className="mb-6 font-medium">{editing ? "Edit Holiday" : "Add Holiday"}</h3>
       <div className="space-y-4">
         <InputField label="Date">
@@ -1097,10 +1115,13 @@ function ManualEntryModal({
   isOpen,
   onClose,
   onSave,
+  showToast,
 }: {
   isOpen: boolean;
   onClose: () => void;
-  onSave: (entry: PtoEntry) => void;
+  /** False when it wasn't added, so the form keeps what was typed. */
+  onSave: (entry: PtoEntry) => boolean;
+  showToast: (msg: string, type: "error") => void;
 }) {
   const [date, setDate] = useState("");
   const [type, setType] = useState<"vacation" | "sick">("vacation");
@@ -1108,7 +1129,7 @@ function ManualEntryModal({
   const [notes, setNotes] = useState("");
 
   return (
-    <Modal className="w-full max-w-[480px]" isOpen={isOpen} onClose={onClose}>
+    <Modal label="Add Past PTO Entry" className="w-full max-w-[480px]" isOpen={isOpen} onClose={onClose}>
       <h3 className="mb-6 font-medium">Add Past PTO Entry</h3>
       <div className="space-y-4">
         <InputField label="Date">
@@ -1160,9 +1181,11 @@ function ManualEntryModal({
           className="rounded-lg bg-wb-accent px-5 py-2.5 text-[0.875rem] font-medium text-wb-bg"
           onClick={() => {
             if (!date) {
+              showToast("Please pick a date", "error");
+
               return;
             }
-            onSave({
+            const added = onSave({
               id: Date.now().toString(),
               date,
               type,
@@ -1171,9 +1194,12 @@ function ManualEntryModal({
               manual: true,
               ...(halfDay ? { halfDay: true } : {}),
             });
-            setDate("");
-            setNotes("");
-            setHalfDay(false);
+
+            if (added) {
+              setDate("");
+              setNotes("");
+              setHalfDay(false);
+            }
           }}
           type="button"
         >
@@ -1188,9 +1214,9 @@ function ManualEntryModal({
 
 function InputField({ children, label }: { children: React.ReactNode; label: string }) {
   return (
-    <div className="flex flex-col gap-2">
-      <label className="text-left text-[0.75rem] uppercase tracking-widest text-wb-text-muted">{label}</label>
+    <label className="flex flex-col gap-2">
+      <span className="text-left text-[0.75rem] uppercase tracking-widest text-wb-text-muted">{label}</span>
       {children}
-    </div>
+    </label>
   );
 }

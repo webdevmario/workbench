@@ -13,7 +13,6 @@ import {
   getRunningTimer,
   getTasks,
   getTimeEntries,
-  initializeStorage,
   setCategories as saveCategories,
   setFeatureToggles as saveFeatureToggles,
   setNotes as saveNotes,
@@ -90,7 +89,8 @@ interface AppState {
   ptoSettings: PtoSettings | null;
   updatePtoSettings: (settings: PtoSettings) => void;
   ptoEntries: PtoEntry[];
-  addPtoEntry: (entry: PtoEntry) => void;
+  /** False when that date is already logged. */
+  addPtoEntry: (entry: PtoEntry) => boolean;
   addPtoEntries: (entries: PtoEntry[]) => void;
   deletePtoEntry: (id: string) => void;
   ptoHolidays: Holiday[];
@@ -102,7 +102,6 @@ interface AppState {
 
   // Data management
   exportData: () => void;
-  importData: (data: string) => Promise<void>;
   clearAllData: () => void;
 
   // Reload trigger
@@ -114,23 +113,18 @@ const AppContext = createContext<AppState | undefined>(undefined);
 let toastCounter = 0;
 
 export function AppProvider({ children }: { children: ReactNode }) {
-  // Initialize storage on mount
-  useEffect(() => {
-    initializeStorage();
-  }, []);
-
   // ── State ──
   const [activeView, setActiveView] = useState<AppView>("timer");
-  const [featureToggles, setFeatureToggles] = useState<FeatureToggles>(getFeatureToggles());
-  const [categories, setCategoriesState] = useState<string[]>(getCategories());
-  const [timeEntries, setTimeEntriesState] = useState<TimeEntry[]>(getTimeEntries());
-  const [runningTimer, setRunningTimerState] = useState<RunningTimer | null>(getRunningTimer());
+  const [featureToggles, setFeatureToggles] = useState<FeatureToggles>(getFeatureToggles);
+  const [categories, setCategoriesState] = useState<string[]>(getCategories);
+  const [timeEntries, setTimeEntriesState] = useState<TimeEntry[]>(getTimeEntries);
+  const [runningTimer, setRunningTimerState] = useState<RunningTimer | null>(getRunningTimer);
   const [timerViewDate, setTimerViewDate] = useState<Date>(new Date());
-  const [tasks, setTasksState] = useState<Task[]>(getTasks());
-  const [notes, setNotesState] = useState<Note[]>(getNotes());
-  const [ptoSettings, setPtoSettingsState] = useState<PtoSettings | null>(getPtoSettings());
-  const [ptoEntries, setPtoEntriesState] = useState<PtoEntry[]>(getPtoEntries());
-  const [ptoHolidays, setPtoHolidaysState] = useState<Holiday[]>(getPtoHolidays());
+  const [tasks, setTasksState] = useState<Task[]>(getTasks);
+  const [notes, setNotesState] = useState<Note[]>(getNotes);
+  const [ptoSettings, setPtoSettingsState] = useState<PtoSettings | null>(getPtoSettings);
+  const [ptoEntries, setPtoEntriesState] = useState<PtoEntry[]>(getPtoEntries);
+  const [ptoHolidays, setPtoHolidaysState] = useState<Holiday[]>(getPtoHolidays);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
 
   const lastKnownDate = useRef(getTodayKey());
@@ -168,8 +162,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
       let changed = false;
 
       entries.forEach((e) => {
-        if (renames[e.category]) {
-          e.category = renames[e.category];
+        const renamed = renames[e.category];
+
+        if (renamed) {
+          e.category = renamed;
           changed = true;
         }
       });
@@ -342,6 +338,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
       const [moved] = undone.splice(fromIdx, 1);
 
+      if (!moved) {
+        return prev;
+      }
+
       undone.splice(toIdx, 0, moved);
       undone.forEach((t, i) => {
         t.order = i;
@@ -409,21 +409,23 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const addPtoEntry = useCallback(
     (entry: PtoEntry) => {
+      if (ptoEntries.some((e) => e.date === entry.date)) {
+        showToast("This date is already logged", "error");
+
+        return false;
+      }
+
       setPtoEntriesState((prev) => {
-        if (prev.find((e) => e.date === entry.date)) {
-          showToast("This date is already logged", "error");
-
-          return prev;
-        }
-
         const next = [...prev, entry];
 
         savePtoEntries(next);
 
         return next;
       });
+
+      return true;
     },
-    [showToast],
+    [ptoEntries, showToast],
   );
 
   const addPtoEntries = useCallback((entries: PtoEntry[]) => {
@@ -484,15 +486,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
   }, [categories, timeEntries, tasks, notes, ptoSettings, ptoEntries, ptoHolidays]);
-
-  const importData = useCallback(
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    async (_rawData: string) => {
-      // This will be handled in the Settings component with confirm dialog
-      // The context just triggers a reload after import
-    },
-    [],
-  );
 
   const reloadAll = useCallback(() => {
     setCategoriesState(getCategories());
@@ -586,7 +579,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
       toasts,
       showToast,
       exportData,
-      importData,
       clearAllData: clearAllDataFn,
       reloadAll,
     }),
@@ -625,7 +617,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
       toasts,
       showToast,
       exportData,
-      importData,
       clearAllDataFn,
       reloadAll,
     ],

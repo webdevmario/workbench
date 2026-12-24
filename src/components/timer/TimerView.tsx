@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { ConfirmDialog, Modal } from "@/components/shared";
 import { useApp } from "@/contexts/AppContext";
 import { formatDateLabel, formatTime, formatTimeShort, getDateKey } from "@/services/dates";
+import { moveEntry, newEntry } from "@/services/time-entries";
 import type { TimeEntry } from "@/types";
 
 export function TimerView() {
@@ -158,8 +159,14 @@ export function TimerView() {
 
         <div className="mb-6 flex justify-center">
           <div className="flex w-[320px] flex-col gap-2">
-            <label className="text-[0.75rem] uppercase tracking-widest text-wb-text-muted">Category</label>
+            <label
+              className="text-[0.75rem] uppercase tracking-widest text-wb-text-muted"
+              htmlFor="timer-category"
+            >
+              Category
+            </label>
             <select
+              id="timer-category"
               className="cursor-pointer rounded-lg border border-wb-border bg-wb-bg px-4 py-3.5 pr-10 text-wb-text outline-none transition-colors focus:border-wb-accent"
               onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setCategory(e.target.value)}
               value={category}
@@ -220,6 +227,7 @@ export function TimerView() {
           <div className="flex items-center gap-4">
             <button
               className="flex h-9 w-9 items-center justify-center rounded-lg border border-wb-border bg-wb-surface text-wb-text-muted transition-all hover:border-wb-accent hover:text-wb-accent"
+              aria-label="Previous day"
               onClick={() => changeDate(-1)}
               type="button"
             >
@@ -237,20 +245,26 @@ export function TimerView() {
 
             {/* Clickable date with popover calendar */}
             <div className="relative">
-              <span
-                className="cursor-pointer rounded-md px-2 py-1 font-medium transition-all hover:bg-wb-surface-hover hover:text-wb-accent"
+              <button
+                className="-my-1 -mr-2 cursor-pointer rounded-md px-2 py-1 text-left font-medium transition-all hover:bg-wb-surface-hover hover:text-wb-accent sm:mr-0"
                 onClick={openDatePicker}
+                type="button"
               >
                 {formatDateLabel(timerViewDate)}
-              </span>
+              </button>
 
               {showDatePicker && (
                 <>
-                  <div className="fixed inset-0 z-[89]" onClick={() => setShowDatePicker(false)} />
+                  <div
+                    className="fixed inset-0 z-[89]"
+                    onClick={() => setShowDatePicker(false)}
+                    role="presentation"
+                  />
                   <div className="absolute left-1/2 top-[calc(100%+8px)] z-[90] w-[280px] -translate-x-1/2 rounded-xl border border-wb-border bg-wb-surface p-4 shadow-xl shadow-black/50">
                     <div className="mb-3 flex items-center justify-between">
                       <button
                         className="flex h-7 w-7 items-center justify-center rounded-md border border-wb-border text-wb-text-muted transition-all hover:border-wb-accent hover:text-wb-accent"
+                        aria-label="Previous month"
                         onClick={() => setDpMonth(new Date(dpYear, dpMo - 1))}
                         type="button"
                       >
@@ -268,6 +282,7 @@ export function TimerView() {
                       <span className="text-[0.85rem] font-medium">{dpMonthLabel}</span>
                       <button
                         className="flex h-7 w-7 items-center justify-center rounded-md border border-wb-border text-wb-text-muted transition-all hover:border-wb-accent hover:text-wb-accent"
+                        aria-label="Next month"
                         onClick={() => setDpMonth(new Date(dpYear, dpMo + 1))}
                         type="button"
                       >
@@ -317,14 +332,14 @@ export function TimerView() {
                         }
 
                         return (
-                          <div
+                          <button
+                            aria-label={formatDateLabel(new Date(dpYear, dpMo, day))}
+                            aria-pressed={isSelected}
+                            type="button"
                             className={cls}
                             key={ds}
                             onClick={() => {
-                              const parts = ds.split("-");
-                              const nd = new Date(+parts[0], +parts[1] - 1, +parts[2]);
-
-                              setTimerViewDate(nd);
+                              setTimerViewDate(new Date(dpYear, dpMo, day));
                               setShowDatePicker(false);
                             }}
                           >
@@ -334,7 +349,7 @@ export function TimerView() {
                                 className={`absolute bottom-0.5 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full ${isSelected ? "bg-wb-bg" : "bg-wb-accent"}`}
                               />
                             )}
-                          </div>
+                          </button>
                         );
                       })}
                     </div>
@@ -345,6 +360,7 @@ export function TimerView() {
 
             <button
               className="flex h-9 w-9 items-center justify-center rounded-lg border border-wb-border bg-wb-surface text-wb-text-muted transition-all hover:border-wb-accent hover:text-wb-accent"
+              aria-label="Next day"
               onClick={() => changeDate(1)}
               type="button"
             >
@@ -489,6 +505,7 @@ export function TimerView() {
                     <button
                       className="flex h-9 w-9 items-center justify-center rounded-lg border border-wb-border bg-wb-bg text-wb-text-muted transition-all hover:border-wb-accent hover:bg-wb-accent-dim hover:text-wb-accent"
                       onClick={() => handleResume(entry)}
+                      aria-label={`Continue ${entry.category}, ${formatTimeShort(start)}`}
                       title="Continue"
                       type="button"
                     >
@@ -509,6 +526,7 @@ export function TimerView() {
                         setEditingEntry(entry);
                         setShowEditModal(true);
                       }}
+                      aria-label={`Edit ${entry.category}, ${formatTimeShort(start)}`}
                       title="Edit"
                       type="button"
                     >
@@ -527,6 +545,7 @@ export function TimerView() {
                     <button
                       className="flex h-9 w-9 items-center justify-center rounded-lg border border-wb-border bg-wb-bg text-wb-text-muted transition-all hover:border-wb-danger hover:text-wb-danger"
                       onClick={() => setConfirmDelete(entry.id)}
+                      aria-label={`Delete ${entry.category}, ${formatTimeShort(start)}`}
                       title="Delete"
                       type="button"
                     >
@@ -556,6 +575,7 @@ export function TimerView() {
         entry={editingEntry}
         isOpen={showEditModal}
         onClose={() => setShowEditModal(false)}
+        showToast={showToast}
         onSave={(id, updates) => {
           updateTimeEntry(id, updates);
           setShowEditModal(false);
@@ -609,12 +629,14 @@ function EditEntryModal({
   isOpen,
   onClose,
   onSave,
+  showToast,
 }: {
   categories: string[];
   entry: TimeEntry | null;
   isOpen: boolean;
   onClose: () => void;
   onSave: (id: string, updates: Partial<TimeEntry>) => void;
+  showToast: (msg: string, type: "error") => void;
 }) {
   const [cat, setCat] = useState("");
   const [date, setDate] = useState("");
@@ -641,25 +663,28 @@ function EditEntryModal({
     if (!entry) {
       return;
     }
-    const [year, month, day] = date.split("-").map(Number);
-    const sp = startTime.split(":").map(Number);
-    const ep = endTime.split(":").map(Number);
-    const sd = new Date(year, month - 1, day, sp[0], sp[1], sp[2] || 0);
-    const ed = new Date(year, month - 1, day, ep[0], ep[1], ep[2] || 0);
+    const updates = moveEntry(entry, { category: cat, date, startTime, endTime });
 
-    onSave(entry.id, {
-      category: cat,
-      startTime: sd.toISOString(),
-      endTime: ed.toISOString(),
-    });
+    if (typeof updates === "string") {
+      showToast(updates, "error");
+
+      return;
+    }
+    onSave(entry.id, updates);
   };
 
   return (
-    <Modal className="w-full max-w-[480px]" isOpen={isOpen} onClose={onClose}>
+    <Modal label="Edit Entry" className="w-full max-w-[480px]" isOpen={isOpen} onClose={onClose}>
       <h3 className="mb-6 font-medium">Edit Entry</h3>
       <div className="mb-4 flex flex-col gap-2">
-        <label className="text-[0.75rem] uppercase tracking-widest text-wb-text-muted">Category</label>
+        <label
+          className="text-[0.75rem] uppercase tracking-widest text-wb-text-muted"
+          htmlFor="edit-entry-category"
+        >
+          Category
+        </label>
         <select
+          id="edit-entry-category"
           className="cursor-pointer rounded-lg border border-wb-border bg-wb-bg px-4 py-3.5 pr-10 text-wb-text outline-none focus:border-wb-accent"
           onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setCat(e.target.value)}
           value={cat}
@@ -672,8 +697,14 @@ function EditEntryModal({
         </select>
       </div>
       <div className="mb-4 flex flex-col gap-2">
-        <label className="text-[0.75rem] uppercase tracking-widest text-wb-text-muted">Date</label>
+        <label
+          className="text-[0.75rem] uppercase tracking-widest text-wb-text-muted"
+          htmlFor="edit-entry-date"
+        >
+          Date
+        </label>
         <input
+          id="edit-entry-date"
           className="rounded-lg border border-wb-border bg-wb-bg px-4 py-3.5 text-wb-text outline-none focus:border-wb-accent"
           onChange={(e: React.ChangeEvent<HTMLInputElement>) => setDate(e.target.value)}
           type="date"
@@ -682,8 +713,14 @@ function EditEntryModal({
       </div>
       <div className="grid grid-cols-2 gap-4">
         <div className="flex flex-col gap-2">
-          <label className="text-[0.75rem] uppercase tracking-widest text-wb-text-muted">Start Time</label>
+          <label
+            className="text-[0.75rem] uppercase tracking-widest text-wb-text-muted"
+            htmlFor="edit-entry-start-time"
+          >
+            Start Time
+          </label>
           <input
+            id="edit-entry-start-time"
             className="rounded-lg border border-wb-border bg-wb-bg px-4 py-3.5 text-wb-text outline-none focus:border-wb-accent"
             onChange={(e: React.ChangeEvent<HTMLInputElement>) => setStartTime(e.target.value)}
             step="1"
@@ -692,8 +729,14 @@ function EditEntryModal({
           />
         </div>
         <div className="flex flex-col gap-2">
-          <label className="text-[0.75rem] uppercase tracking-widest text-wb-text-muted">End Time</label>
+          <label
+            className="text-[0.75rem] uppercase tracking-widest text-wb-text-muted"
+            htmlFor="edit-entry-end-time"
+          >
+            End Time
+          </label>
           <input
+            id="edit-entry-end-time"
             className="rounded-lg border border-wb-border bg-wb-bg px-4 py-3.5 text-wb-text outline-none focus:border-wb-accent"
             onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEndTime(e.target.value)}
             step="1"
@@ -752,36 +795,28 @@ function AddEntryModal({
   }, [isOpen, defaultDate, categories]);
 
   const handleSave = () => {
-    if (!date || !startTime || !endTime) {
-      showToast("Please fill in date and times", "error");
+    const entry = newEntry({ category: cat, date, startTime, endTime });
+
+    if (typeof entry === "string") {
+      showToast(entry, "error");
 
       return;
     }
-    const [year, month, day] = date.split("-").map(Number);
-    const [sh, sm] = startTime.split(":").map(Number);
-    const [eh, em] = endTime.split(":").map(Number);
-    const sd = new Date(year, month - 1, day, sh, sm, 0);
-    const ed = new Date(year, month - 1, day, eh, em, 0);
-
-    if (ed <= sd) {
-      showToast("End time must be after start time", "error");
-
-      return;
-    }
-    onSave({
-      id: Date.now().toString(),
-      category: cat,
-      startTime: sd.toISOString(),
-      endTime: ed.toISOString(),
-    });
+    onSave(entry);
   };
 
   return (
-    <Modal className="w-full max-w-[480px]" isOpen={isOpen} onClose={onClose}>
+    <Modal label="Add Time Entry" className="w-full max-w-[480px]" isOpen={isOpen} onClose={onClose}>
       <h3 className="mb-6 font-medium">Add Time Entry</h3>
       <div className="mb-4 flex flex-col gap-2">
-        <label className="text-[0.75rem] uppercase tracking-widest text-wb-text-muted">Category</label>
+        <label
+          className="text-[0.75rem] uppercase tracking-widest text-wb-text-muted"
+          htmlFor="add-entry-category"
+        >
+          Category
+        </label>
         <select
+          id="add-entry-category"
           className="cursor-pointer rounded-lg border border-wb-border bg-wb-bg px-4 py-3.5 pr-10 text-wb-text outline-none focus:border-wb-accent"
           onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setCat(e.target.value)}
           value={cat}
@@ -794,8 +829,14 @@ function AddEntryModal({
         </select>
       </div>
       <div className="mb-4 flex flex-col gap-2">
-        <label className="text-[0.75rem] uppercase tracking-widest text-wb-text-muted">Date</label>
+        <label
+          className="text-[0.75rem] uppercase tracking-widest text-wb-text-muted"
+          htmlFor="add-entry-date"
+        >
+          Date
+        </label>
         <input
+          id="add-entry-date"
           className="rounded-lg border border-wb-border bg-wb-bg px-4 py-3.5 text-wb-text outline-none focus:border-wb-accent"
           onChange={(e: React.ChangeEvent<HTMLInputElement>) => setDate(e.target.value)}
           type="date"
@@ -804,8 +845,14 @@ function AddEntryModal({
       </div>
       <div className="grid grid-cols-2 gap-4">
         <div className="flex flex-col gap-2">
-          <label className="text-[0.75rem] uppercase tracking-widest text-wb-text-muted">Start Time</label>
+          <label
+            className="text-[0.75rem] uppercase tracking-widest text-wb-text-muted"
+            htmlFor="add-entry-start-time"
+          >
+            Start Time
+          </label>
           <input
+            id="add-entry-start-time"
             className="rounded-lg border border-wb-border bg-wb-bg px-4 py-3.5 text-wb-text outline-none focus:border-wb-accent"
             onChange={(e: React.ChangeEvent<HTMLInputElement>) => setStartTime(e.target.value)}
             type="time"
@@ -813,8 +860,14 @@ function AddEntryModal({
           />
         </div>
         <div className="flex flex-col gap-2">
-          <label className="text-[0.75rem] uppercase tracking-widest text-wb-text-muted">End Time</label>
+          <label
+            className="text-[0.75rem] uppercase tracking-widest text-wb-text-muted"
+            htmlFor="add-entry-end-time"
+          >
+            End Time
+          </label>
           <input
+            id="add-entry-end-time"
             className="rounded-lg border border-wb-border bg-wb-bg px-4 py-3.5 text-wb-text outline-none focus:border-wb-accent"
             onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEndTime(e.target.value)}
             type="time"
@@ -890,7 +943,12 @@ function CategoryModal({
   };
 
   return (
-    <Modal className="flex h-[640px] w-full max-w-[480px] flex-col" isOpen={isOpen} onClose={onClose}>
+    <Modal
+      label="Manage Categories"
+      className="flex h-[640px] w-full max-w-[480px] flex-col"
+      isOpen={isOpen}
+      onClose={onClose}
+    >
       <h3 className="mb-6 flex-shrink-0 font-medium">Manage Categories</h3>
       <div className="mb-6 flex flex-shrink-0 gap-2 border-b border-wb-border pb-5">
         <input
@@ -902,6 +960,7 @@ function CategoryModal({
               addCategory();
             }
           }}
+          aria-label="New category"
           placeholder="Add a new category..."
           type="text"
           value={newCat}
@@ -921,6 +980,7 @@ function CategoryModal({
           rows.map((row, i) => (
             <div className="flex items-center gap-2.5" key={i}>
               <input
+                aria-label="Category name"
                 className="flex-1 rounded-md border border-wb-border bg-wb-bg px-3 py-2 text-[0.875rem] text-wb-text outline-none focus:border-wb-accent"
                 onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
                   setRows((prev) => prev.map((r, j) => (j === i ? { ...r, value: e.target.value } : r)));
@@ -930,6 +990,7 @@ function CategoryModal({
               />
               <button
                 className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg border border-wb-border bg-wb-bg text-wb-text-muted transition-all hover:border-wb-danger hover:text-wb-danger"
+                aria-label={`Delete ${row.value || "category"}`}
                 onClick={() => setRows((prev) => prev.filter((_, j) => j !== i))}
                 type="button"
               >

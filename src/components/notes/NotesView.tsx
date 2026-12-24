@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { ConfirmDialog } from "@/components/shared";
 import { useApp } from "@/contexts/AppContext";
+import { useIsSaved } from "@/services/storage-status";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -48,6 +49,7 @@ function formatFull(iso: string): string {
 
 export function NotesView() {
   const { notes, addNote, updateNote, deleteNote } = useApp();
+  const saved = useIsSaved();
   const [currentId, setCurrentId] = useState<string | null>(null);
   const [content, setContent] = useState("");
   const [saveStatus, setSaveStatus] = useState("");
@@ -66,7 +68,9 @@ export function NotesView() {
 
   // Keep selection valid as the list changes.
   useEffect(() => {
-    if (ordered.length === 0) {
+    const newest = ordered[0];
+
+    if (!newest) {
       if (currentId !== null) {
         setCurrentId(null);
       }
@@ -74,15 +78,18 @@ export function NotesView() {
       return;
     }
     if (!current) {
-      setCurrentId(ordered[0].id);
+      setCurrentId(newest.id);
     }
   }, [ordered, current, currentId]);
 
   // Load the selected note's body into the editor.
   useEffect(() => {
     setContent(current?.body ?? "");
-    setSaveStatus("");
   }, [current?.id, current?.body]);
+
+  useEffect(() => {
+    setSaveStatus("");
+  }, [current?.id]);
 
   const focusEditor = useCallback(() => {
     setTimeout(() => {
@@ -132,6 +139,7 @@ export function NotesView() {
     } else if (content !== current.body) {
       updateNote(current.id, content);
     }
+    setSaveStatus((status) => (status === "Saving..." ? "Saved" : status));
   }, [current, content, deleteNote, updateNote]);
 
   const goTo = useCallback(
@@ -201,6 +209,7 @@ export function NotesView() {
             className="flex h-9 w-9 items-center justify-center rounded-lg border border-wb-border bg-wb-surface text-wb-text-muted transition-all hover:border-wb-accent hover:text-wb-accent disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:border-wb-border disabled:hover:text-wb-text-muted"
             disabled={currentIndex <= 0}
             onClick={() => goTo(currentIndex - 1)}
+            aria-label="Newer note"
             title="Newer note"
             type="button"
           >
@@ -229,6 +238,7 @@ export function NotesView() {
             className="flex h-9 w-9 items-center justify-center rounded-lg border border-wb-border bg-wb-surface text-wb-text-muted transition-all hover:border-wb-accent hover:text-wb-accent disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:border-wb-border disabled:hover:text-wb-text-muted"
             disabled={currentIndex >= ordered.length - 1}
             onClick={() => goTo(currentIndex + 1)}
+            aria-label="Older note"
             title="Older note"
             type="button"
           >
@@ -262,6 +272,7 @@ export function NotesView() {
             <button
               className="flex h-[34px] w-[34px] items-center justify-center rounded-lg border border-wb-border bg-transparent text-wb-text-muted transition-all hover:border-wb-danger hover:text-wb-danger"
               onClick={() => setConfirmDelete(true)}
+              aria-label="Delete note"
               title="Delete note"
               type="button"
             >
@@ -307,6 +318,7 @@ export function NotesView() {
             className="min-h-[60vh] w-full resize-none rounded-2xl border border-wb-border bg-wb-surface p-6 text-[0.95rem] leading-relaxed text-wb-text outline-none transition-colors focus:border-wb-accent"
             onBlur={flush}
             onChange={(e) => handleInput(e.target.value)}
+            aria-label="Note"
             placeholder="Jot anything here..."
             ref={editorRef}
             value={content}
@@ -316,7 +328,9 @@ export function NotesView() {
               {wordCount} word{wordCount !== 1 ? "s" : ""}
             </span>
             {saveStatus && (
-              <span className={saveStatus === "Saved" ? "text-wb-accent" : ""}>{saveStatus}</span>
+              <span className={saveStatus === "Saved" ? (saved ? "text-wb-accent" : "text-wb-danger") : ""}>
+                {saveStatus === "Saved" && !saved ? "Not saved" : saveStatus}
+              </span>
             )}
           </div>
         </>
@@ -346,6 +360,7 @@ export function NotesView() {
               setSearchQuery("");
             }
           }}
+          role="presentation"
         >
           <div className="w-full max-w-[540px] overflow-hidden rounded-2xl border border-wb-border bg-wb-surface shadow-xl shadow-black/60">
             <div className="flex items-center gap-3 border-b border-wb-border px-5 py-4">
@@ -371,6 +386,7 @@ export function NotesView() {
                     setSearchQuery("");
                   }
                 }}
+                aria-label="Search notes"
                 placeholder="Search notes..."
                 type="text"
                 value={searchQuery}
@@ -385,8 +401,9 @@ export function NotesView() {
                 <div className="px-6 py-8 text-center text-[0.85rem] text-wb-text-muted">No notes found</div>
               ) : (
                 searchResults.map((result) => (
-                  <div
-                    className="cursor-pointer border-b border-wb-border px-5 py-3.5 transition-colors last:border-b-0 hover:bg-wb-accent-dim"
+                  <button
+                    type="button"
+                    className="block w-full cursor-pointer border-b border-wb-border px-5 py-3.5 text-left transition-colors last:border-b-0 hover:bg-wb-accent-dim"
                     key={result.id}
                     onClick={() => {
                       setSearchOpen(false);
@@ -397,7 +414,7 @@ export function NotesView() {
                   >
                     <div className="mb-0.5 text-[0.75rem] font-medium text-wb-accent">{result.date}</div>
                     <div className="truncate text-[0.85rem] text-wb-text">{result.preview}</div>
-                  </div>
+                  </button>
                 ))
               )}
             </div>

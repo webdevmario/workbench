@@ -80,12 +80,18 @@ export function StatsModal({ isOpen, onClose }: StatsModalProps) {
       avgPerDay,
       completedTasks,
       sortedCats,
+      topMs: sortedCats[0]?.[1] ?? 0,
       totalMs,
     };
   }, [timeEntries, tasks, period]);
 
   return (
-    <Modal className="max-h-[85vh] w-full max-w-[600px] overflow-y-auto" isOpen={isOpen} onClose={onClose}>
+    <Modal
+      label="Stats"
+      className="max-h-[85vh] w-full max-w-[600px] overflow-y-auto"
+      isOpen={isOpen}
+      onClose={onClose}
+    >
       <div className="mb-6 flex flex-col items-center gap-4">
         <h3 className="font-medium">Stats</h3>
         <div className="flex gap-1 rounded-md bg-wb-bg p-0.5">
@@ -147,7 +153,7 @@ export function StatsModal({ isOpen, onClose }: StatsModalProps) {
                     <div
                       className="h-2 rounded bg-wb-accent transition-all"
                       style={{
-                        width: `${(ms / stats.sortedCats[0][1]) * 100}%`,
+                        width: `${(ms / stats.topMs) * 100}%`,
                       }}
                     />
                   </div>

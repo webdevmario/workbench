@@ -53,8 +53,14 @@ export function ConfirmDialog({
       className="fixed inset-0 z-[250] flex items-center justify-center bg-black/80"
       onClick={handleOverlayClick}
       ref={overlayRef}
+      role="presentation"
     >
-      <div className="w-full max-w-[400px] rounded-2xl border border-wb-border bg-wb-surface p-7 text-center">
+      <div
+        aria-label={title}
+        aria-modal="true"
+        role="alertdialog"
+        className="w-full max-w-[400px] rounded-2xl border border-wb-border bg-wb-surface p-7 text-center"
+      >
         <h4 className="mb-2 font-medium">{title}</h4>
         <p className="mb-6 text-[0.9rem] leading-relaxed text-wb-text-muted">{message}</p>
         <div className="flex justify-center gap-3">

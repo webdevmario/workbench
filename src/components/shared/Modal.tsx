@@ -5,10 +5,12 @@ interface ModalProps {
   children: ReactNode;
   className?: string;
   isOpen: boolean;
+  /** Names the dialog for screen readers. */
+  label: string;
   onClose: () => void;
 }
 
-export function Modal({ children, className = "", isOpen, onClose }: ModalProps) {
+export function Modal({ children, className = "", isOpen, label, onClose }: ModalProps) {
   const overlayRef = useRef<HTMLDivElement>(null);
 
   const handleOverlayClick = useCallback(
@@ -53,9 +55,16 @@ export function Modal({ children, className = "", isOpen, onClose }: ModalProps)
       className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80"
       onClick={handleOverlayClick}
       ref={overlayRef}
+      role="presentation"
     >
-      <div className={`relative rounded-2xl border border-wb-border bg-wb-surface p-8 ${className}`}>
+      <div
+        aria-label={label}
+        aria-modal="true"
+        role="dialog"
+        className={`relative rounded-2xl border border-wb-border bg-wb-surface p-8 ${className}`}
+      >
         <button
+          aria-label="Close"
           className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-lg border border-wb-border bg-wb-bg text-wb-text-muted transition-all hover:border-wb-text-muted hover:text-wb-text"
           onClick={onClose}
           type="button"

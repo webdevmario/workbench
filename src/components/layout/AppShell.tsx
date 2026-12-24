@@ -2,6 +2,7 @@ import { useEffect } from "react";
 
 import { AppNav } from "@/components/layout/AppNav";
 import { Header } from "@/components/layout/Header";
+import { StorageNotice } from "@/components/layout/StorageNotice";
 import { NotesView } from "@/components/notes/NotesView";
 import { PtoView } from "@/components/pto/PtoView";
 import { ToastContainer } from "@/components/shared";
@@ -57,6 +58,7 @@ export function AppShell() {
 
   return (
     <div className="mx-auto max-w-[900px] p-10">
+      <StorageNotice />
       <Header />
       <AppNav />
 

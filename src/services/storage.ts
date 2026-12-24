@@ -4,6 +4,7 @@
  * This preserves backward compatibility with v1 data format.
  */
 
+import { markReadable, markSaved } from "@/services/storage-status";
 import type {
   FeatureToggles,
   Holiday,
@@ -30,26 +31,103 @@ const KEYS = {
 
 // ── Generic Helpers ──
 
-function getItem<T>(key: string, fallback: T): T {
-  try {
-    const raw = localStorage.getItem(key);
+/** Reads a key. Data that can't be read is copied aside first, because the next save replaces it. */
+function getItem<T>(key: string, fallback: T, isRight: (value: unknown) => boolean): T {
+  const raw = readText(key);
 
-    if (raw === null) {
-      return fallback;
-    }
-
-    return JSON.parse(raw) as T;
-  } catch {
+  if (raw === null) {
     return fallback;
+  }
+
+  const value = parse(raw);
+
+  if (isRight(value)) {
+    return value as T;
+  }
+
+  writeText(copyKey(key), raw);
+  markReadable(key, false);
+
+  return fallback;
+}
+
+/** The JSON, or undefined when it's damaged. */
+function parse(raw: string): unknown {
+  try {
+    return JSON.parse(raw);
+  } catch {
+    return undefined;
   }
 }
 
-function setItem<T>(key: string, value: T): void {
-  localStorage.setItem(key, JSON.stringify(value));
+const copyKey = (key: string) => `${key}_unreadable`;
+const isObject = (value: unknown): boolean => typeof value === "object" && value !== null;
+const isObjectOrNull = (value: unknown) => typeof value === "object";
+
+function getList<T>(key: string, fallback: T[]): T[] {
+  return getItem(key, fallback, Array.isArray);
+}
+
+/** Null when there's nothing there, or when storage is turned off. */
+function readText(key: string): string | null {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+/** False when this browser refused: its storage can be full or turned off. The app keeps working. */
+function writeText(key: string, text: string): boolean {
+  try {
+    localStorage.setItem(key, text);
+
+    return true;
+  } catch (err) {
+    console.warn("Couldn't save in this browser", err);
+
+    return false;
+  }
+}
+
+function setItem<T>(key: string, value: T): boolean {
+  const saved = writeText(key, JSON.stringify(value));
+
+  markSaved(key, saved);
+
+  if (saved) {
+    markReadable(key, true);
+  }
+
+  return saved;
 }
 
 function removeItem(key: string): void {
-  localStorage.removeItem(key);
+  try {
+    localStorage.removeItem(key);
+  } catch (err) {
+    console.warn("Couldn't remove from this browser", err);
+  }
+}
+
+/** Saves several things at once. If one of them doesn't fit, everything goes back to how it was. */
+export function saveTogether(save: () => boolean[]): boolean {
+  const before = Object.values(KEYS).map((key) => ({ key, text: readText(key) }));
+
+  if (save().every(Boolean)) {
+    return true;
+  }
+
+  before.forEach(({ key, text }) => {
+    if (text === null) {
+      removeItem(key);
+    } else {
+      writeText(key, text);
+    }
+    markSaved(key, true);
+  });
+
+  return false;
 }
 
 // ── Categories ──
@@ -64,7 +142,10 @@ const DEFAULT_CATEGORIES = [
 
 // ── Data Management ──
 export function clearAllData(): void {
-  Object.values(KEYS).forEach((key) => removeItem(key));
+  Object.values(KEYS).forEach((key) => {
+    removeItem(key);
+    removeItem(copyKey(key));
+  });
 }
 
 export function clearRunningTimer(): void {
@@ -72,56 +153,61 @@ export function clearRunningTimer(): void {
 }
 
 export function getCategories(): string[] {
-  return getItem<string[]>(KEYS.categories, DEFAULT_CATEGORIES);
+  return getList<string>(KEYS.categories, DEFAULT_CATEGORIES);
 }
 
 export function getFeatureToggles(): FeatureToggles {
-  return getItem<FeatureToggles>(KEYS.featureToggles, DEFAULT_TOGGLES);
+  return getItem<FeatureToggles>(KEYS.featureToggles, DEFAULT_TOGGLES, isObject);
 }
 
 export function getNotes(): Note[] {
-  const raw = getItem<unknown>(KEYS.notes, []);
+  const raw = getItem<unknown>(KEYS.notes, null, isObject);
+
+  if (raw === null) {
+    return [];
+  }
+
   const normalized = normalizeNotes(raw);
 
-  // Persist back so any legacy/old shape is upgraded in place.
+  // Save it back so an older shape is upgraded in place.
   setNotes(normalized);
 
   return normalized;
 }
 
 export function getPtoEntries(): PtoEntry[] {
-  return getItem<PtoEntry[]>(KEYS.ptoEntries, []);
+  return getList<PtoEntry>(KEYS.ptoEntries, []);
 }
 
 export function getPtoHolidays(): Holiday[] {
-  return getItem<Holiday[]>(KEYS.ptoHolidays, []);
+  return getList<Holiday>(KEYS.ptoHolidays, []);
 }
 
 // ── PTO ──
 export function getPtoSettings(): PtoSettings | null {
-  return getItem<PtoSettings | null>(KEYS.ptoSettings, null);
+  return getItem<PtoSettings | null>(KEYS.ptoSettings, null, isObjectOrNull);
 }
 
 // ── Running Timer ──
 export function getRunningTimer(): RunningTimer | null {
-  return getItem<RunningTimer | null>(KEYS.runningTimer, null);
+  return getItem<RunningTimer | null>(KEYS.runningTimer, null, isObjectOrNull);
 }
 
 // ── Tasks ──
 export function getTasks(): Task[] {
-  return getItem<Task[]>(KEYS.tasks, []);
+  return getList<Task>(KEYS.tasks, []);
 }
 
 // ── Time Entries ──
 export function getTimeEntries(): TimeEntry[] {
-  return getItem<TimeEntry[]>(KEYS.entries, []);
+  return getList<TimeEntry>(KEYS.entries, []);
 }
 
 // ── Initialize ──
 export function initializeStorage(): void {
   migrateOldData();
 
-  if (!localStorage.getItem(KEYS.categories)) {
+  if (!readText(KEYS.categories)) {
     setCategories(DEFAULT_CATEGORIES);
   }
 }
@@ -147,10 +233,10 @@ export function migrateOldData(): void {
   };
 
   Object.entries(legacyMap).forEach(([oldKey, newKey]) => {
-    const oldData = localStorage.getItem(oldKey);
+    const oldData = readText(oldKey);
 
-    if (oldData && !localStorage.getItem(newKey)) {
-      localStorage.setItem(newKey, oldData);
+    if (oldData && !readText(newKey)) {
+      writeText(newKey, oldData);
     }
   });
 }
@@ -165,6 +251,7 @@ export function normalizeNotes(raw: unknown): Note[] {
 
   if (Array.isArray(raw)) {
     notes = (raw as LegacyNote[])
+      .filter(isObject)
       .map((n) => {
         const title = n.title?.trim() ?? "";
         const heading = title && !DATE_LABEL_TITLE.test(title) ? `${title}\n` : "";
@@ -193,20 +280,20 @@ export function normalizeNotes(raw: unknown): Note[] {
   return notes.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 
-export function setCategories(categories: string[]): void {
-  setItem(KEYS.categories, categories);
+export function setCategories(categories: string[]): boolean {
+  return setItem(KEYS.categories, categories);
 }
 
-export function setFeatureToggles(toggles: FeatureToggles): void {
-  setItem(KEYS.featureToggles, toggles);
+export function setFeatureToggles(toggles: FeatureToggles): boolean {
+  return setItem(KEYS.featureToggles, toggles);
 }
 
-export function setNotes(notes: Note[]): void {
-  setItem(KEYS.notes, notes);
+export function setNotes(notes: Note[]): boolean {
+  return setItem(KEYS.notes, notes);
 }
 
-export function setPtoEntries(entries: PtoEntry[]): void {
-  setItem(KEYS.ptoEntries, entries);
+export function setPtoEntries(entries: PtoEntry[]): boolean {
+  return setItem(KEYS.ptoEntries, entries);
 }
 
 // ── Feature Toggles ──
@@ -218,22 +305,22 @@ const DEFAULT_TOGGLES: FeatureToggles = {
   pto: true,
 };
 
-export function setPtoHolidays(holidays: Holiday[]): void {
-  setItem(KEYS.ptoHolidays, holidays);
+export function setPtoHolidays(holidays: Holiday[]): boolean {
+  return setItem(KEYS.ptoHolidays, holidays);
 }
 
-export function setPtoSettings(settings: PtoSettings): void {
-  setItem(KEYS.ptoSettings, settings);
+export function setPtoSettings(settings: PtoSettings): boolean {
+  return setItem(KEYS.ptoSettings, settings);
 }
 
-export function setRunningTimer(timer: RunningTimer): void {
-  setItem(KEYS.runningTimer, timer);
+export function setRunningTimer(timer: RunningTimer): boolean {
+  return setItem(KEYS.runningTimer, timer);
 }
 
-export function setTasks(tasks: Task[]): void {
-  setItem(KEYS.tasks, tasks);
+export function setTasks(tasks: Task[]): boolean {
+  return setItem(KEYS.tasks, tasks);
 }
 
-export function setTimeEntries(entries: TimeEntry[]): void {
-  setItem(KEYS.entries, entries);
+export function setTimeEntries(entries: TimeEntry[]): boolean {
+  return setItem(KEYS.entries, entries);
 }
