@@ -149,7 +149,7 @@ export function TasksView() {
       <div className="mb-8">
         <div className="flex gap-3">
           <input
-            className="flex-1 rounded-xl border border-wb-border bg-wb-surface px-4 py-3.5 text-wb-text outline-none transition-colors focus:border-wb-accent"
+            className="flex-1 rounded-xl border border-wb-border bg-wb-surface px-4 py-3.5 text-wb-text outline-hidden transition-colors focus:border-wb-accent"
             onChange={(e) => setTitle(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === "Enter") {
@@ -171,7 +171,7 @@ export function TasksView() {
         </div>
         {title.trim() && (
           <textarea
-            className="mt-2 w-full resize-none rounded-xl border border-wb-border bg-wb-surface px-4 py-3 text-[0.875rem] text-wb-text outline-none transition-colors focus:border-wb-accent"
+            className="mt-2 w-full resize-none rounded-xl border border-wb-border bg-wb-surface px-4 py-3 text-[0.875rem] text-wb-text outline-hidden transition-colors focus:border-wb-accent"
             onChange={(e) => setTaskNotes(e.target.value)}
             placeholder="Notes (optional)"
             rows={2}
@@ -231,10 +231,10 @@ export function TasksView() {
           filteredTasks.map((task) => (
             <div className="relative" key={task.id}>
               {dropTarget?.id === task.id && dropTarget.position === "above" && (
-                <div className="absolute -top-[3px] left-4 right-4 z-10 h-[3px] rounded-full bg-wb-accent shadow-[0_0_8px_rgba(0,212,170,0.4)]" />
+                <div className="absolute top-[-3px] right-4 left-4 z-10 h-[3px] rounded-full bg-wb-accent shadow-[0_0_8px_rgba(0,212,170,0.4)]" />
               )}
               <div
-                className={`group relative grid grid-cols-[auto_auto_1fr_auto] items-center gap-4 overflow-hidden rounded-xl border border-wb-border bg-wb-surface py-4 pl-8 pr-5 transition-all hover:border-wb-accent hover:bg-wb-surface-hover ${
+                className={`group relative grid grid-cols-[auto_auto_1fr_auto] items-center gap-4 overflow-hidden rounded-xl border border-wb-border bg-wb-surface py-4 pr-5 pl-8 transition-all hover:border-wb-accent hover:bg-wb-surface-hover ${
                   task.done ? "opacity-60" : ""
                 } ${draggingId === task.id ? "opacity-30" : ""}`}
                 data-task-id={task.id}
@@ -262,7 +262,7 @@ export function TasksView() {
               >
                 {/* Colored left bar */}
                 <div
-                  className="absolute bottom-0 left-0 top-0 w-[3px]"
+                  className="absolute top-0 bottom-0 left-0 w-[3px]"
                   style={{ background: getTaskColor(task.createdAt) }}
                 />
 
@@ -289,7 +289,7 @@ export function TasksView() {
 
                 {/* Checkbox */}
                 <button
-                  className={`flex h-[22px] w-[22px] flex-shrink-0 items-center justify-center rounded-md border-2 transition-all ${
+                  className={`flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-md border-2 transition-all ${
                     task.done
                       ? "border-wb-accent bg-wb-accent text-wb-bg"
                       : "border-wb-border bg-transparent text-transparent hover:border-wb-accent"
@@ -319,7 +319,7 @@ export function TasksView() {
                   </div>
                   {task.notes && (
                     <div
-                      className={`whitespace-pre-wrap break-words text-[0.875rem] leading-relaxed text-wb-text-muted ${task.done ? "opacity-50" : ""}`}
+                      className={`text-[0.875rem] leading-relaxed wrap-break-word whitespace-pre-wrap text-wb-text-muted ${task.done ? "opacity-50" : ""}`}
                     >
                       {task.notes}
                     </div>
@@ -334,7 +334,7 @@ export function TasksView() {
                 </div>
 
                 {/* Actions */}
-                <div className="flex flex-shrink-0 gap-2 opacity-0 transition-opacity group-hover:opacity-100">
+                <div className="flex shrink-0 gap-2 opacity-0 transition-opacity group-hover:opacity-100">
                   <button
                     className="flex h-9 w-9 items-center justify-center rounded-lg border border-wb-border bg-wb-bg text-wb-text-muted transition-all hover:border-wb-accent hover:text-wb-accent"
                     onClick={() => {
@@ -380,7 +380,7 @@ export function TasksView() {
                 </div>
               </div>
               {dropTarget?.id === task.id && dropTarget.position === "below" && (
-                <div className="absolute -bottom-[3px] left-4 right-4 z-10 h-[3px] rounded-full bg-wb-accent shadow-[0_0_8px_rgba(0,212,170,0.4)]" />
+                <div className="absolute right-4 bottom-[-3px] left-4 z-10 h-[3px] rounded-full bg-wb-accent shadow-[0_0_8px_rgba(0,212,170,0.4)]" />
               )}
             </div>
           ))
@@ -389,14 +389,14 @@ export function TasksView() {
 
       {/* Celebration Animation */}
       {celebrating && (
-        <div className="pointer-events-none fixed left-1/2 top-1/2 z-[1000] -translate-x-1/2 -translate-y-1/2">
+        <div className="pointer-events-none fixed top-1/2 left-1/2 z-1000 -translate-x-1/2 -translate-y-1/2">
           <div className="flex animate-celebration-pop flex-col items-center gap-3">
-            <div className="confetti absolute h-2 w-2 rounded-sm" />
-            <div className="confetti absolute h-2 w-2 rounded-sm" />
-            <div className="confetti absolute h-2 w-2 rounded-sm" />
-            <div className="confetti absolute h-2 w-2 rounded-sm" />
-            <div className="confetti absolute h-2 w-2 rounded-sm" />
-            <div className="confetti absolute h-2 w-2 rounded-sm" />
+            <div className="confetti absolute h-2 w-2 rounded-xs" />
+            <div className="confetti absolute h-2 w-2 rounded-xs" />
+            <div className="confetti absolute h-2 w-2 rounded-xs" />
+            <div className="confetti absolute h-2 w-2 rounded-xs" />
+            <div className="confetti absolute h-2 w-2 rounded-xs" />
+            <div className="confetti absolute h-2 w-2 rounded-xs" />
             <div className="flex h-[72px] w-[72px] items-center justify-center rounded-full bg-wb-accent shadow-[0_0_40px_rgba(0,212,170,0.5)]">
               <svg
                 className="animate-check-draw"
@@ -412,7 +412,7 @@ export function TasksView() {
                 <polyline points="20 6 9 17 4 12" />
               </svg>
             </div>
-            <div className="text-base font-semibold uppercase tracking-widest text-wb-accent">Done!</div>
+            <div className="text-base font-semibold tracking-widest text-wb-accent uppercase">Done!</div>
           </div>
         </div>
       )}
@@ -427,14 +427,14 @@ export function TasksView() {
         <h3 className="mb-6 font-medium">Edit Task</h3>
         <div className="mb-4 flex flex-col gap-2">
           <label
-            className="text-[0.75rem] uppercase tracking-widest text-wb-text-muted"
+            className="text-[0.75rem] tracking-widest text-wb-text-muted uppercase"
             htmlFor="edit-task-task"
           >
             Task
           </label>
           <input
             id="edit-task-task"
-            className="rounded-lg border border-wb-border bg-wb-bg px-4 py-3.5 text-wb-text outline-none focus:border-wb-accent"
+            className="rounded-lg border border-wb-border bg-wb-bg px-4 py-3.5 text-wb-text outline-hidden focus:border-wb-accent"
             onChange={(e) => setEditTitle(e.target.value)}
             type="text"
             value={editTitle}
@@ -442,20 +442,20 @@ export function TasksView() {
         </div>
         <div className="mb-4 flex flex-col gap-2">
           <label
-            className="text-[0.75rem] uppercase tracking-widest text-wb-text-muted"
+            className="text-[0.75rem] tracking-widest text-wb-text-muted uppercase"
             htmlFor="edit-task-notes"
           >
             Notes
           </label>
           <textarea
             id="edit-task-notes"
-            className="resize-y rounded-lg border border-wb-border bg-wb-bg px-4 py-3.5 text-wb-text outline-none focus:border-wb-accent"
+            className="resize-y rounded-lg border border-wb-border bg-wb-bg px-4 py-3.5 text-wb-text outline-hidden focus:border-wb-accent"
             onChange={(e) => setEditNotes(e.target.value)}
             rows={3}
             value={editNotes}
           />
         </div>
-        <div className="-mx-8 -mb-8 mt-6 flex justify-end gap-3 border-t border-wb-border px-8 py-4">
+        <div className="-mx-8 mt-6 -mb-8 flex justify-end gap-3 border-t border-wb-border px-8 py-4">
           <button
             className="rounded-lg border border-wb-border bg-transparent px-5 py-2.5 text-[0.875rem] font-medium text-wb-text-muted"
             onClick={() => setEditingId(null)}

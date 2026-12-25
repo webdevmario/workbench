@@ -55,7 +55,7 @@ function PtoSetup() {
       <div className="mx-auto max-w-sm space-y-4">
         <InputField label="Year Employment Started">
           <select
-            className="w-full cursor-pointer rounded-lg border border-wb-border bg-wb-bg px-4 py-3.5 pr-10 text-wb-text outline-none focus:border-wb-accent"
+            className="w-full cursor-pointer rounded-lg border border-wb-border bg-wb-bg px-4 py-3.5 pr-10 text-wb-text outline-hidden focus:border-wb-accent"
             onChange={(e) => setStartYear(Number(e.target.value))}
             value={startYear}
           >
@@ -68,7 +68,7 @@ function PtoSetup() {
         </InputField>
         <InputField label="Rollover Days (max 8)">
           <input
-            className="w-full rounded-lg border border-wb-border bg-wb-bg px-4 py-3.5 text-wb-text outline-none focus:border-wb-accent"
+            className="w-full rounded-lg border border-wb-border bg-wb-bg px-4 py-3.5 text-wb-text outline-hidden focus:border-wb-accent"
             max={8}
             min={0}
             onChange={(e) => setRollover(Number(e.target.value))}
@@ -78,7 +78,7 @@ function PtoSetup() {
         </InputField>
         <InputField label="Your Initials">
           <input
-            className="w-full rounded-lg border border-wb-border bg-wb-bg px-4 py-3.5 text-wb-text outline-none focus:border-wb-accent"
+            className="w-full rounded-lg border border-wb-border bg-wb-bg px-4 py-3.5 text-wb-text outline-hidden focus:border-wb-accent"
             maxLength={5}
             onChange={(e) => setInitials(e.target.value)}
             placeholder="e.g., JD"
@@ -88,7 +88,7 @@ function PtoSetup() {
         </InputField>
         <InputField label="Supervisor Name">
           <input
-            className="w-full rounded-lg border border-wb-border bg-wb-bg px-4 py-3.5 text-wb-text outline-none focus:border-wb-accent"
+            className="w-full rounded-lg border border-wb-border bg-wb-bg px-4 py-3.5 text-wb-text outline-hidden focus:border-wb-accent"
             onChange={(e) => setSupervisor(e.target.value)}
             placeholder="e.g., Jane"
             type="text"
@@ -97,7 +97,7 @@ function PtoSetup() {
         </InputField>
         <InputField label="Supervisor Email">
           <input
-            className="w-full rounded-lg border border-wb-border bg-wb-bg px-4 py-3.5 text-wb-text outline-none focus:border-wb-accent"
+            className="w-full rounded-lg border border-wb-border bg-wb-bg px-4 py-3.5 text-wb-text outline-hidden focus:border-wb-accent"
             onChange={(e) => setEmail(e.target.value)}
             placeholder="e.g., manager@company.com"
             type="email"
@@ -301,7 +301,7 @@ function PtoMain() {
       <div className="mb-4 grid grid-cols-4 gap-3">
         <div className="rounded-xl border border-wb-border bg-wb-surface p-5 text-center">
           <div className="mb-1 font-mono text-[1.75rem] font-semibold text-wb-accent">{usedDays}</div>
-          <div className="text-[0.75rem] uppercase tracking-wider text-wb-text-muted">Days Used</div>
+          <div className="text-[0.75rem] tracking-wider text-wb-text-muted uppercase">Days Used</div>
         </div>
         <div
           className={`rounded-xl border p-5 text-center ${remainingDays <= 3 ? "border-amber-500 bg-amber-500/10" : "border-wb-border bg-wb-surface"}`}
@@ -311,11 +311,11 @@ function PtoMain() {
           >
             {remainingDays}
           </div>
-          <div className="text-[0.75rem] uppercase tracking-wider text-wb-text-muted">Days Left</div>
+          <div className="text-[0.75rem] tracking-wider text-wb-text-muted uppercase">Days Left</div>
         </div>
         <div className="rounded-xl border border-wb-border bg-wb-surface p-5 text-center">
           <div className="mb-1 font-mono text-[1.75rem] font-semibold text-wb-accent">{usedPct}%</div>
-          <div className="text-[0.75rem] uppercase tracking-wider text-wb-text-muted">
+          <div className="text-[0.75rem] tracking-wider text-wb-text-muted uppercase">
             Used{ptoSettings.excludeRollover ? " (excl. rollover)" : ""}
           </div>
         </div>
@@ -327,13 +327,13 @@ function PtoMain() {
           >
             {rolloverRemaining}
           </div>
-          <div className="text-[0.75rem] uppercase tracking-wider text-wb-text-muted">Rollover Left</div>
+          <div className="text-[0.75rem] tracking-wider text-wb-text-muted uppercase">Rollover Left</div>
         </div>
       </div>
 
       {/* Holiday Countdown */}
       {nextHoliday && countdownTitle && (
-        <div className="mb-7 flex flex-col items-center gap-2 rounded-xl border border-wb-accent bg-gradient-to-br from-wb-accent-dim to-transparent p-7 text-center">
+        <div className="mb-7 flex flex-col items-center gap-2 rounded-xl border border-wb-accent bg-linear-to-br from-wb-accent-dim to-transparent p-7 text-center">
           <div className="text-[1.75rem]">🎉</div>
           <div className="text-[1.15rem] font-semibold">{countdownTitle}</div>
           <div className="text-[0.8rem] text-wb-text-muted">{formatPtoDateLong(nextHoliday.date)}</div>
@@ -461,7 +461,7 @@ function PtoMain() {
                     >
                       {day}
                       {isHalfHoliday && !isSelected && (
-                        <span className="absolute right-0.5 top-0 text-[0.55rem] leading-none opacity-70">
+                        <span className="absolute top-0 right-0.5 text-[0.55rem] leading-none opacity-70">
                           ½
                         </span>
                       )}
@@ -528,7 +528,7 @@ function PtoMain() {
               <div className="space-y-3">
                 <InputField label="Email Preview">
                   <textarea
-                    className="w-full resize-y rounded-lg border border-wb-border bg-wb-bg px-4 py-3.5 font-mono text-[0.85rem] leading-relaxed text-wb-text outline-none"
+                    className="w-full resize-y rounded-lg border border-wb-border bg-wb-bg px-4 py-3.5 font-mono text-[0.85rem] leading-relaxed text-wb-text outline-hidden"
                     readOnly
                     rows={6}
                     value={emailText}
@@ -618,15 +618,15 @@ function PtoMain() {
                       <div className="font-medium">{formatPtoDate(entry.date)}</div>
                       <div className="flex items-center gap-3">
                         {entry.halfDay && (
-                          <div className="rounded bg-amber-500/15 px-2 py-1 text-[0.75rem] uppercase tracking-wider text-amber-400">
+                          <div className="rounded-sm bg-amber-500/15 px-2 py-1 text-[0.75rem] tracking-wider text-amber-400 uppercase">
                             half
                           </div>
                         )}
-                        <div className="rounded bg-wb-surface px-2 py-1 text-[0.75rem] uppercase tracking-wider text-wb-text-muted">
+                        <div className="rounded-sm bg-wb-surface px-2 py-1 text-[0.75rem] tracking-wider text-wb-text-muted uppercase">
                           {entry.type}
                         </div>
                         <button
-                          className="flex h-7 w-7 items-center justify-center rounded-md border border-wb-border text-wb-text-muted opacity-0 transition-all hover:border-wb-danger hover:text-wb-danger group-hover:opacity-100"
+                          className="flex h-7 w-7 items-center justify-center rounded-md border border-wb-border text-wb-text-muted opacity-0 transition-all group-hover:opacity-100 hover:border-wb-danger hover:text-wb-danger"
                           aria-label={`Delete ${formatPtoDate(entry.date)}`}
                           onClick={() => setConfirmDeleteId(entry.id)}
                           type="button"
@@ -706,20 +706,20 @@ function PtoMain() {
                             {formatPtoDate(h.date)}
                           </span>
                           {h.halfDay && (
-                            <span className="rounded-full bg-wb-accent-dim px-1.5 py-px text-[0.6rem] font-medium uppercase text-wb-accent">
+                            <span className="rounded-full bg-wb-accent-dim px-1.5 py-px text-[0.6rem] font-medium text-wb-accent uppercase">
                               ½ day
                             </span>
                           )}
                           {h.note && (
-                            <span className="text-[0.65rem] uppercase text-wb-text-muted opacity-60">
+                            <span className="text-[0.65rem] text-wb-text-muted uppercase opacity-60">
                               {h.note}
                             </span>
                           )}
                         </div>
                       </div>
-                      <div className="flex flex-shrink-0 gap-0.5 opacity-0 transition-opacity group-hover:opacity-100">
+                      <div className="flex shrink-0 gap-0.5 opacity-0 transition-opacity group-hover:opacity-100">
                         <button
-                          className="flex h-6 w-6 items-center justify-center rounded border border-wb-border text-wb-text-muted transition-all hover:border-wb-accent hover:text-wb-accent"
+                          className="flex h-6 w-6 items-center justify-center rounded-sm border border-wb-border text-wb-text-muted transition-all hover:border-wb-accent hover:text-wb-accent"
                           aria-label={`Edit ${h.name}`}
                           onClick={() => {
                             setEditHolidayIdx(idx);
@@ -740,7 +740,7 @@ function PtoMain() {
                           </svg>
                         </button>
                         <button
-                          className="flex h-6 w-6 items-center justify-center rounded border border-wb-border text-wb-text-muted transition-all hover:border-wb-danger hover:text-wb-danger"
+                          className="flex h-6 w-6 items-center justify-center rounded-sm border border-wb-border text-wb-text-muted transition-all hover:border-wb-danger hover:text-wb-danger"
                           aria-label={`Delete ${h.name}`}
                           onClick={() => setConfirmDeleteHolidayIdx(idx)}
                           type="button"
@@ -907,7 +907,7 @@ function PtoSettingsModal({
       <div className="space-y-4">
         <InputField label="Year Employment Started">
           <select
-            className="w-full cursor-pointer rounded-lg border border-wb-border bg-wb-bg px-4 py-3.5 pr-10 text-wb-text outline-none focus:border-wb-accent"
+            className="w-full cursor-pointer rounded-lg border border-wb-border bg-wb-bg px-4 py-3.5 pr-10 text-wb-text outline-hidden focus:border-wb-accent"
             onChange={(e) => setStartYear(Number(e.target.value))}
             value={startYear}
           >
@@ -920,7 +920,7 @@ function PtoSettingsModal({
         </InputField>
         <InputField label="Rollover Days">
           <input
-            className="w-full rounded-lg border border-wb-border bg-wb-bg px-4 py-3.5 text-wb-text outline-none focus:border-wb-accent"
+            className="w-full rounded-lg border border-wb-border bg-wb-bg px-4 py-3.5 text-wb-text outline-hidden focus:border-wb-accent"
             max={8}
             min={0}
             onChange={(e) => setRollover(Number(e.target.value))}
@@ -930,7 +930,7 @@ function PtoSettingsModal({
         </InputField>
         <InputField label="Your Initials">
           <input
-            className="w-full rounded-lg border border-wb-border bg-wb-bg px-4 py-3.5 text-wb-text outline-none focus:border-wb-accent"
+            className="w-full rounded-lg border border-wb-border bg-wb-bg px-4 py-3.5 text-wb-text outline-hidden focus:border-wb-accent"
             maxLength={5}
             onChange={(e) => setInitials(e.target.value)}
             type="text"
@@ -939,7 +939,7 @@ function PtoSettingsModal({
         </InputField>
         <InputField label="Supervisor Name">
           <input
-            className="w-full rounded-lg border border-wb-border bg-wb-bg px-4 py-3.5 text-wb-text outline-none focus:border-wb-accent"
+            className="w-full rounded-lg border border-wb-border bg-wb-bg px-4 py-3.5 text-wb-text outline-hidden focus:border-wb-accent"
             onChange={(e) => setSupervisor(e.target.value)}
             type="text"
             value={supervisor}
@@ -947,7 +947,7 @@ function PtoSettingsModal({
         </InputField>
         <InputField label="Supervisor Email">
           <input
-            className="w-full rounded-lg border border-wb-border bg-wb-bg px-4 py-3.5 text-wb-text outline-none focus:border-wb-accent"
+            className="w-full rounded-lg border border-wb-border bg-wb-bg px-4 py-3.5 text-wb-text outline-hidden focus:border-wb-accent"
             onChange={(e) => setEmail(e.target.value)}
             type="email"
             value={email}
@@ -963,7 +963,7 @@ function PtoSettingsModal({
           <span className="text-[0.85rem] text-wb-text-muted">Exclude rollover days from percentage</span>
         </label>
       </div>
-      <div className="-mx-8 -mb-8 mt-6 flex justify-end gap-3 border-t border-wb-border px-8 py-4">
+      <div className="-mx-8 mt-6 -mb-8 flex justify-end gap-3 border-t border-wb-border px-8 py-4">
         <button
           className="rounded-lg border border-wb-border bg-transparent px-5 py-2.5 text-[0.875rem] font-medium text-wb-text-muted"
           onClick={() => {
@@ -1055,7 +1055,7 @@ function AddHolidayModal({
       <div className="space-y-4">
         <InputField label="Date">
           <input
-            className="w-full rounded-lg border border-wb-border bg-wb-bg px-4 py-3.5 text-wb-text outline-none focus:border-wb-accent"
+            className="w-full rounded-lg border border-wb-border bg-wb-bg px-4 py-3.5 text-wb-text outline-hidden focus:border-wb-accent"
             onChange={(e) => setDate(e.target.value)}
             type="date"
             value={date}
@@ -1063,7 +1063,7 @@ function AddHolidayModal({
         </InputField>
         <InputField label="Name">
           <input
-            className="w-full rounded-lg border border-wb-border bg-wb-bg px-4 py-3.5 text-wb-text outline-none focus:border-wb-accent"
+            className="w-full rounded-lg border border-wb-border bg-wb-bg px-4 py-3.5 text-wb-text outline-hidden focus:border-wb-accent"
             onChange={(e) => setName(e.target.value)}
             placeholder="e.g., Memorial Day"
             type="text"
@@ -1072,7 +1072,7 @@ function AddHolidayModal({
         </InputField>
         <InputField label="Note (optional)">
           <input
-            className="w-full rounded-lg border border-wb-border bg-wb-bg px-4 py-3.5 text-wb-text outline-none focus:border-wb-accent"
+            className="w-full rounded-lg border border-wb-border bg-wb-bg px-4 py-3.5 text-wb-text outline-hidden focus:border-wb-accent"
             onChange={(e) => setNote(e.target.value)}
             placeholder="e.g., CLOSED"
             type="text"
@@ -1091,7 +1091,7 @@ function AddHolidayModal({
           </span>
         </label>
       </div>
-      <div className="-mx-8 -mb-8 mt-6 flex justify-end gap-3 border-t border-wb-border px-8 py-4">
+      <div className="-mx-8 mt-6 -mb-8 flex justify-end gap-3 border-t border-wb-border px-8 py-4">
         <button
           className="rounded-lg border border-wb-border bg-transparent px-5 py-2.5 text-[0.875rem] font-medium text-wb-text-muted"
           onClick={onClose}
@@ -1134,7 +1134,7 @@ function ManualEntryModal({
       <div className="space-y-4">
         <InputField label="Date">
           <input
-            className="w-full rounded-lg border border-wb-border bg-wb-bg px-4 py-3.5 text-wb-text outline-none focus:border-wb-accent"
+            className="w-full rounded-lg border border-wb-border bg-wb-bg px-4 py-3.5 text-wb-text outline-hidden focus:border-wb-accent"
             onChange={(e) => setDate(e.target.value)}
             type="date"
             value={date}
@@ -1142,7 +1142,7 @@ function ManualEntryModal({
         </InputField>
         <InputField label="Type">
           <select
-            className="w-full cursor-pointer rounded-lg border border-wb-border bg-wb-bg px-4 py-3.5 pr-10 text-wb-text outline-none focus:border-wb-accent"
+            className="w-full cursor-pointer rounded-lg border border-wb-border bg-wb-bg px-4 py-3.5 pr-10 text-wb-text outline-hidden focus:border-wb-accent"
             onChange={(e) => setType(e.target.value as "vacation" | "sick")}
             value={type}
           >
@@ -1161,7 +1161,7 @@ function ManualEntryModal({
         </label>
         <InputField label="Notes (optional)">
           <input
-            className="w-full rounded-lg border border-wb-border bg-wb-bg px-4 py-3.5 text-wb-text outline-none focus:border-wb-accent"
+            className="w-full rounded-lg border border-wb-border bg-wb-bg px-4 py-3.5 text-wb-text outline-hidden focus:border-wb-accent"
             onChange={(e) => setNotes(e.target.value)}
             placeholder="e.g., Doctor appointment"
             type="text"
@@ -1169,7 +1169,7 @@ function ManualEntryModal({
           />
         </InputField>
       </div>
-      <div className="-mx-8 -mb-8 mt-6 flex justify-end gap-3 border-t border-wb-border px-8 py-4">
+      <div className="-mx-8 mt-6 -mb-8 flex justify-end gap-3 border-t border-wb-border px-8 py-4">
         <button
           className="rounded-lg border border-wb-border bg-transparent px-5 py-2.5 text-[0.875rem] font-medium text-wb-text-muted"
           onClick={onClose}
@@ -1215,7 +1215,7 @@ function ManualEntryModal({
 function InputField({ children, label }: { children: React.ReactNode; label: string }) {
   return (
     <label className="flex flex-col gap-2">
-      <span className="text-left text-[0.75rem] uppercase tracking-widest text-wb-text-muted">{label}</span>
+      <span className="text-left text-[0.75rem] tracking-widest text-wb-text-muted uppercase">{label}</span>
       {children}
     </label>
   );

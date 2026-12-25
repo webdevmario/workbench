@@ -124,10 +124,10 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
         isOpen={isOpen}
         onClose={onClose}
       >
-        <h3 className="mb-0 flex-shrink-0 font-medium">Settings</h3>
+        <h3 className="mb-0 shrink-0 font-medium">Settings</h3>
 
         {/* Tabs */}
-        <div className="-mx-8 mb-6 mt-4 flex flex-shrink-0 border-b border-wb-border px-8">
+        <div className="-mx-8 mt-4 mb-6 flex shrink-0 border-b border-wb-border px-8">
           {(
             [
               ["features", "Features"],
@@ -137,7 +137,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
             ] as [SettingsTab, string][]
           ).map(([tab, label]) => (
             <button
-              className={`-mb-px whitespace-nowrap border-b-2 px-4 py-3 text-[0.8rem] font-medium transition-all ${
+              className={`-mb-px border-b-2 px-4 py-3 text-[0.8rem] font-medium whitespace-nowrap transition-all ${
                 activeTab === tab
                   ? "border-wb-accent text-wb-accent"
                   : "border-transparent text-wb-text-muted hover:text-wb-text"
@@ -161,7 +161,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
               <div className="flex flex-col">
                 {features.map((f) => (
                   <label
-                    className="flex cursor-pointer select-none items-center justify-between border-b border-wb-border py-3 last:border-b-0"
+                    className="flex cursor-pointer items-center justify-between border-b border-wb-border py-3 select-none last:border-b-0"
                     key={f.key}
                   >
                     <span className="flex items-center gap-2.5 text-[0.9rem] text-wb-text-muted">
@@ -173,7 +173,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                       aria-label={f.label}
                       role="switch"
                       type="button"
-                      className={`relative h-[22px] w-10 flex-shrink-0 rounded-full transition-colors ${
+                      className={`relative h-[22px] w-10 shrink-0 rounded-full transition-colors ${
                         featureToggles[f.key] ? "bg-wb-accent-dim" : "bg-wb-border"
                       }`}
                       onClick={() => handleToggle(f.key)}
@@ -233,7 +233,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                   <div className="flex gap-1">
                     {keys.split(" ").map((k) => (
                       <kbd
-                        className="min-w-[24px] rounded border border-wb-border bg-wb-bg px-[7px] py-[3px] text-center font-mono text-[0.7rem] text-wb-text"
+                        className="min-w-[24px] rounded-sm border border-wb-border bg-wb-bg px-[7px] py-[3px] text-center font-mono text-[0.7rem] text-wb-text"
                         key={k}
                       >
                         {k}
@@ -264,7 +264,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
           )}
         </div>
 
-        <div className="-mx-8 -mb-8 mt-auto flex flex-shrink-0 justify-end border-t border-wb-border px-8 py-4">
+        <div className="-mx-8 mt-auto -mb-8 flex shrink-0 justify-end border-t border-wb-border px-8 py-4">
           <button
             className="rounded-lg border border-wb-border bg-transparent px-5 py-2.5 text-[0.875rem] font-medium text-wb-text-muted transition-all hover:bg-wb-surface hover:text-wb-text"
             onClick={onClose}

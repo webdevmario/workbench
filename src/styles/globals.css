@@ -1,22 +1,138 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
 
-/* ── Base Styles ── */
+@theme {
+  --color-wb-bg: #0a0a0b;
+  --color-wb-surface: #131316;
+  --color-wb-surface-hover: #1a1a1f;
+  --color-wb-border: #2a2a30;
+  --color-wb-text: #e8e8ed;
+  --color-wb-text-muted: #8888a0;
+  --color-wb-accent: #00d4aa;
+  --color-wb-accent-dim: rgba(0, 212, 170, 0.15);
+  --color-wb-danger: #ff5c5c;
+  --color-wb-danger-dim: rgba(255, 92, 92, 0.15);
 
-html {
-  overflow-y: scroll;
+  --font-sans: Outfit, sans-serif;
+  --font-mono: JetBrains Mono, monospace;
+
+  --animate-pulse: pulse 2s ease-in-out infinite;
+  --animate-toast-in: toastIn 0.25s ease;
+  --animate-toast-out: toastOut 0.25s ease 2.75s forwards;
+  --animate-task-complete: taskComplete 0.6s ease forwards;
+  --animate-celebration-pop: celebrationPop 0.8s ease forwards;
+  --animate-check-draw: checkDraw 0.4s ease 0.15s forwards;
+
+  @keyframes pulse {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.7;
+    }
+  }
+  @keyframes toastIn {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  @keyframes toastOut {
+    from {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    to {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+  @keyframes taskComplete {
+    0% {
+      transform: scale(1);
+      opacity: 1;
+    }
+    15% {
+      transform: scale(1.02);
+    }
+    40% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    100% {
+      opacity: 0.6;
+      transform: translateX(8px);
+    }
+  }
+  @keyframes celebrationPop {
+    0% {
+      transform: scale(0);
+      opacity: 0;
+    }
+    20% {
+      transform: scale(1.2);
+      opacity: 1;
+    }
+    40% {
+      transform: scale(0.95);
+    }
+    60% {
+      transform: scale(1);
+      opacity: 1;
+    }
+    100% {
+      transform: scale(0.8);
+      opacity: 0;
+    }
+  }
+  @keyframes checkDraw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+}
+
+/* Tailwind 4 changed these defaults. Keep the ones this app was designed with. */
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  ::placeholder {
+    color: var(--color-gray-400, currentcolor);
+  }
+}
+
+@layer base {
+  /* ── Base Styles ── */
+
+  html {
+    overflow-y: scroll;
+  }
 }
 
 html.scroll-locked {
   overflow: hidden !important;
 }
 
-body {
-  font-family: "Outfit", sans-serif;
-  background: #0a0a0b;
-  color: #e8e8ed;
-  min-height: 100vh;
+@layer base {
+  body {
+    font-family: "Outfit", sans-serif;
+    background: #0a0a0b;
+    color: #e8e8ed;
+    min-height: 100vh;
+  }
 }
 
 /* ── Custom Scrollbar ── */
@@ -51,16 +167,18 @@ input[type="time"]::-webkit-calendar-picker-indicator {
   cursor: pointer;
 }
 
-/* ── Select Arrow ── */
+@layer base {
+  /* ── Select Arrow ── */
 
-select {
-  -webkit-appearance: none;
-  -moz-appearance: none;
-  appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%237a7a85' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 14px center;
-  padding-right: 40px;
+  select {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%237a7a85' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    padding-right: 40px;
+  }
 }
 
 /* ── Music Visualizer ── */

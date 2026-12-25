@@ -315,7 +315,7 @@ export function NotesView() {
       {current ? (
         <>
           <textarea
-            className="min-h-[60vh] w-full resize-none rounded-2xl border border-wb-border bg-wb-surface p-6 text-[0.95rem] leading-relaxed text-wb-text outline-none transition-colors focus:border-wb-accent"
+            className="min-h-[60vh] w-full resize-none rounded-2xl border border-wb-border bg-wb-surface p-6 text-[0.95rem] leading-relaxed text-wb-text outline-hidden transition-colors focus:border-wb-accent"
             onBlur={flush}
             onChange={(e) => handleInput(e.target.value)}
             aria-label="Note"
@@ -353,7 +353,7 @@ export function NotesView() {
       {/* Search Modal */}
       {searchOpen && (
         <div
-          className="fixed inset-0 z-[200] flex items-start justify-center bg-black/70 pt-[15vh] backdrop-blur-sm"
+          className="fixed inset-0 z-200 flex items-start justify-center bg-black/70 pt-[15vh] backdrop-blur-xs"
           onClick={(e) => {
             if (e.target === e.currentTarget) {
               setSearchOpen(false);
@@ -365,7 +365,7 @@ export function NotesView() {
           <div className="w-full max-w-[540px] overflow-hidden rounded-2xl border border-wb-border bg-wb-surface shadow-xl shadow-black/60">
             <div className="flex items-center gap-3 border-b border-wb-border px-5 py-4">
               <svg
-                className="flex-shrink-0 text-wb-text-muted"
+                className="shrink-0 text-wb-text-muted"
                 fill="none"
                 height="18"
                 stroke="currentColor"
@@ -378,7 +378,7 @@ export function NotesView() {
               </svg>
               <input
                 autoFocus
-                className="flex-1 bg-transparent text-[1.1rem] text-wb-text outline-none placeholder:text-wb-text-muted/60"
+                className="flex-1 bg-transparent text-[1.1rem] text-wb-text outline-hidden placeholder:text-wb-text-muted/60"
                 onChange={(e) => setSearchQuery(e.target.value)}
                 onKeyDown={(e) => {
                   if (e.key === "Escape") {
