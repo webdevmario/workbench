@@ -52,7 +52,7 @@ export function Modal({ children, className = "", isOpen, label, onClose }: Moda
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80"
+      className="fixed inset-0 z-100 flex items-center justify-center bg-black/80"
       onClick={handleOverlayClick}
       ref={overlayRef}
       role="presentation"
@@ -65,7 +65,7 @@ export function Modal({ children, className = "", isOpen, label, onClose }: Moda
       >
         <button
           aria-label="Close"
-          className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-lg border border-wb-border bg-wb-bg text-wb-text-muted transition-all hover:border-wb-text-muted hover:text-wb-text"
+          className="absolute top-4 right-4 flex h-8 w-8 items-center justify-center rounded-lg border border-wb-border bg-wb-bg text-wb-text-muted transition-all hover:border-wb-text-muted hover:text-wb-text"
           onClick={onClose}
           type="button"
         >

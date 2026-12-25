@@ -77,12 +77,11 @@ workbench/
 │   ├── contexts/         # React context (AppContext)
 │   ├── services/         # Business logic & storage
 │   ├── types/            # TypeScript type definitions
-│   ├── styles/           # Global CSS + Tailwind
+│   ├── styles/           # Global CSS, Tailwind theme and animations
 │   └── test/             # Test setup
 ├── .vscode/              # Editor settings
 ├── .oxlintrc.json        # Lint rules (shared by every app)
 ├── .prettierrc           # Prettier configuration
-├── tailwind.config.js    # Tailwind theme + animations
 ├── tsconfig.json         # TypeScript configuration
 ├── vite.config.ts        # Vite build configuration
 ├── vitest.config.ts      # Test configuration

@@ -31,7 +31,7 @@ export function AppNav() {
             {index < visibleTabs.length - 1 &&
               activeView !== tab.key &&
               activeView !== visibleTabs[index + 1]?.key && (
-                <span className="absolute -right-0.5 top-1/2 h-5 w-px -translate-y-1/2 bg-wb-border" />
+                <span className="absolute top-1/2 -right-0.5 h-5 w-px -translate-y-1/2 bg-wb-border" />
               )}
           </button>
         ))}

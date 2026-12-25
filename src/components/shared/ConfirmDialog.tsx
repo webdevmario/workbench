@@ -50,7 +50,7 @@ export function ConfirmDialog({
 
   return (
     <div
-      className="fixed inset-0 z-[250] flex items-center justify-center bg-black/80"
+      className="fixed inset-0 z-250 flex items-center justify-center bg-black/80"
       onClick={handleOverlayClick}
       ref={overlayRef}
       role="presentation"

@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-Workbench is a personal productivity app built with React 18, TypeScript, Vite, and Tailwind CSS. It provides time tracking, task management, daily notes, and PTO tracking — all stored in localStorage for zero-backend simplicity.
+Workbench is a personal productivity app built with React 19, TypeScript, Vite, and Tailwind CSS. It provides time tracking, task management, daily notes, and PTO tracking — all stored in localStorage for zero-backend simplicity.
 
 ## Architecture
 
@@ -57,7 +57,7 @@ and GitHub runs it plus the build on every PR.
   is kept under `<key>_unreadable`), `ErrorScreen` when a screen breaks, and a toast for the rest. Success toasts are hidden
   while the browser refuses to save, so nothing says "saved" when it wasn't.
 - Storage functions return false when they couldn't save. `saveTogether` puts everything back if one part doesn't fit.
-- Styling is Tailwind classes, with the colors in `tailwind.config.js`. Custom CSS is only for animations and browser quirks.
+- Styling is Tailwind classes, with the colors in `@theme` in `src/styles/globals.css`. Custom CSS is only for animations and browser quirks.
 - Tests sit next to source files. Every control needs a name a screen reader can use, which is also how the tests find it.
 
 ## Data Model

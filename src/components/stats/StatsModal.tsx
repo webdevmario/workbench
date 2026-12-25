@@ -125,33 +125,33 @@ export function StatsModal({ isOpen, onClose }: StatsModalProps) {
               <div className="mb-1 font-mono text-2xl font-semibold text-wb-accent">
                 {stats.totalHours.toFixed(1)}h
               </div>
-              <div className="text-[0.7rem] uppercase tracking-wider text-wb-text-muted">Total Time</div>
+              <div className="text-[0.7rem] tracking-wider text-wb-text-muted uppercase">Total Time</div>
             </div>
             <div className="rounded-[10px] bg-wb-bg p-4 text-center">
               <div className="mb-1 font-mono text-2xl font-semibold text-wb-accent">
                 {stats.avgPerDay.toFixed(1)}h
               </div>
-              <div className="text-[0.7rem] uppercase tracking-wider text-wb-text-muted">Avg / Day</div>
+              <div className="text-[0.7rem] tracking-wider text-wb-text-muted uppercase">Avg / Day</div>
             </div>
             <div className="rounded-[10px] bg-wb-bg p-4 text-center">
               <div className="mb-1 font-mono text-2xl font-semibold text-wb-accent">
                 {stats.completedTasks}
               </div>
-              <div className="text-[0.7rem] uppercase tracking-wider text-wb-text-muted">Tasks Done</div>
+              <div className="text-[0.7rem] tracking-wider text-wb-text-muted uppercase">Tasks Done</div>
             </div>
           </div>
 
           <div className="mb-7">
-            <div className="mb-3.5 text-[0.75rem] uppercase tracking-wider text-wb-text-muted">
+            <div className="mb-3.5 text-[0.75rem] tracking-wider text-wb-text-muted uppercase">
               Time by Category
             </div>
             <div className="flex flex-col gap-2.5">
               {stats.sortedCats.map(([cat, ms]) => (
                 <div className="flex items-center gap-3" key={cat}>
                   <div className="w-[140px] truncate text-[0.85rem]">{cat}</div>
-                  <div className="flex-1 overflow-hidden rounded bg-wb-bg">
+                  <div className="flex-1 overflow-hidden rounded-sm bg-wb-bg">
                     <div
-                      className="h-2 rounded bg-wb-accent transition-all"
+                      className="h-2 rounded-sm bg-wb-accent transition-all"
                       style={{
                         width: `${(ms / stats.topMs) * 100}%`,
                       }}
@@ -166,7 +166,7 @@ export function StatsModal({ isOpen, onClose }: StatsModalProps) {
           </div>
 
           <div>
-            <div className="mb-3.5 text-[0.75rem] uppercase tracking-wider text-wb-text-muted">
+            <div className="mb-3.5 text-[0.75rem] tracking-wider text-wb-text-muted uppercase">
               Category Breakdown
             </div>
             <div className="flex flex-col gap-2">
@@ -179,7 +179,7 @@ export function StatsModal({ isOpen, onClose }: StatsModalProps) {
                     key={cat}
                   >
                     <div
-                      className="absolute bottom-0 left-0 top-0 rounded-lg bg-wb-accent-dim"
+                      className="absolute top-0 bottom-0 left-0 rounded-lg bg-wb-accent-dim"
                       style={{ width: `${pct}%` }}
                     />
                     <div className="relative z-10 text-[0.85rem]">{cat}</div>
@@ -194,7 +194,7 @@ export function StatsModal({ isOpen, onClose }: StatsModalProps) {
         </>
       )}
 
-      <div className="-mx-8 -mb-8 mt-6 flex justify-end border-t border-wb-border px-8 py-4">
+      <div className="-mx-8 mt-6 -mb-8 flex justify-end border-t border-wb-border px-8 py-4">
         <button
           className="rounded-lg border border-wb-border bg-transparent px-5 py-2.5 text-[0.875rem] font-medium text-wb-text-muted transition-all hover:bg-wb-surface hover:text-wb-text"
           onClick={onClose}

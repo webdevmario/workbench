@@ -160,14 +160,14 @@ export function TimerView() {
         <div className="mb-6 flex justify-center">
           <div className="flex w-[320px] flex-col gap-2">
             <label
-              className="text-[0.75rem] uppercase tracking-widest text-wb-text-muted"
+              className="text-[0.75rem] tracking-widest text-wb-text-muted uppercase"
               htmlFor="timer-category"
             >
               Category
             </label>
             <select
               id="timer-category"
-              className="cursor-pointer rounded-lg border border-wb-border bg-wb-bg px-4 py-3.5 pr-10 text-wb-text outline-none transition-colors focus:border-wb-accent"
+              className="cursor-pointer rounded-lg border border-wb-border bg-wb-bg px-4 py-3.5 pr-10 text-wb-text outline-hidden transition-colors focus:border-wb-accent"
               onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setCategory(e.target.value)}
               value={category}
             >
@@ -256,11 +256,11 @@ export function TimerView() {
               {showDatePicker && (
                 <>
                   <div
-                    className="fixed inset-0 z-[89]"
+                    className="fixed inset-0 z-89"
                     onClick={() => setShowDatePicker(false)}
                     role="presentation"
                   />
-                  <div className="absolute left-1/2 top-[calc(100%+8px)] z-[90] w-[280px] -translate-x-1/2 rounded-xl border border-wb-border bg-wb-surface p-4 shadow-xl shadow-black/50">
+                  <div className="absolute top-[calc(100%+8px)] left-1/2 z-90 w-[280px] -translate-x-1/2 rounded-xl border border-wb-border bg-wb-surface p-4 shadow-xl shadow-black/50">
                     <div className="mb-3 flex items-center justify-between">
                       <button
                         className="flex h-7 w-7 items-center justify-center rounded-md border border-wb-border text-wb-text-muted transition-all hover:border-wb-accent hover:text-wb-accent"
@@ -378,7 +378,7 @@ export function TimerView() {
 
             {!isToday && (
               <button
-                className="ml-1 whitespace-nowrap rounded-lg border border-wb-accent px-3 py-1.5 text-[0.75rem] font-medium text-wb-accent transition-all hover:bg-wb-accent-dim"
+                className="ml-1 rounded-lg border border-wb-accent px-3 py-1.5 text-[0.75rem] font-medium whitespace-nowrap text-wb-accent transition-all hover:bg-wb-accent-dim"
                 onClick={() => setTimerViewDate(new Date())}
                 type="button"
               >
@@ -450,13 +450,13 @@ export function TimerView() {
               .sort((a, b) => b[1] - a[1])
               .map(([cat, ms]) => (
                 <div className="rounded-[10px] border border-wb-border bg-wb-surface p-4" key={cat}>
-                  <div className="text-[0.75rem] uppercase tracking-wider text-wb-text-muted">{cat}</div>
+                  <div className="text-[0.75rem] tracking-wider text-wb-text-muted uppercase">{cat}</div>
                   <div className="mt-1.5 font-mono text-[1.25rem] font-medium text-wb-accent">
                     {formatTime(ms)}
                   </div>
-                  <div className="mt-2 h-1 overflow-hidden rounded-sm bg-wb-border">
+                  <div className="mt-2 h-1 overflow-hidden rounded-xs bg-wb-border">
                     <div
-                      className="h-full rounded-sm bg-wb-accent transition-all"
+                      className="h-full rounded-xs bg-wb-accent transition-all"
                       style={{ width: `${(ms / totalMs) * 100}%` }}
                     />
                   </div>
@@ -494,10 +494,10 @@ export function TimerView() {
                   className="group grid grid-cols-[165px_1fr_80px_auto] items-center gap-5 rounded-xl border border-wb-border bg-wb-surface px-6 py-5 transition-all hover:border-wb-accent hover:bg-wb-surface-hover"
                   key={entry.id}
                 >
-                  <div className="whitespace-nowrap font-mono text-[0.8rem] text-wb-text-muted">
+                  <div className="font-mono text-[0.8rem] whitespace-nowrap text-wb-text-muted">
                     {formatTimeShort(start)} – {formatTimeShort(end)}
                   </div>
-                  <div className="text-[0.75rem] uppercase tracking-wider text-wb-accent">
+                  <div className="text-[0.75rem] tracking-wider text-wb-accent uppercase">
                     {entry.category}
                   </div>
                   <div className="text-right font-mono text-[0.875rem]">{formatTime(duration)}</div>
@@ -678,14 +678,14 @@ function EditEntryModal({
       <h3 className="mb-6 font-medium">Edit Entry</h3>
       <div className="mb-4 flex flex-col gap-2">
         <label
-          className="text-[0.75rem] uppercase tracking-widest text-wb-text-muted"
+          className="text-[0.75rem] tracking-widest text-wb-text-muted uppercase"
           htmlFor="edit-entry-category"
         >
           Category
         </label>
         <select
           id="edit-entry-category"
-          className="cursor-pointer rounded-lg border border-wb-border bg-wb-bg px-4 py-3.5 pr-10 text-wb-text outline-none focus:border-wb-accent"
+          className="cursor-pointer rounded-lg border border-wb-border bg-wb-bg px-4 py-3.5 pr-10 text-wb-text outline-hidden focus:border-wb-accent"
           onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setCat(e.target.value)}
           value={cat}
         >
@@ -698,14 +698,14 @@ function EditEntryModal({
       </div>
       <div className="mb-4 flex flex-col gap-2">
         <label
-          className="text-[0.75rem] uppercase tracking-widest text-wb-text-muted"
+          className="text-[0.75rem] tracking-widest text-wb-text-muted uppercase"
           htmlFor="edit-entry-date"
         >
           Date
         </label>
         <input
           id="edit-entry-date"
-          className="rounded-lg border border-wb-border bg-wb-bg px-4 py-3.5 text-wb-text outline-none focus:border-wb-accent"
+          className="rounded-lg border border-wb-border bg-wb-bg px-4 py-3.5 text-wb-text outline-hidden focus:border-wb-accent"
           onChange={(e: React.ChangeEvent<HTMLInputElement>) => setDate(e.target.value)}
           type="date"
           value={date}
@@ -714,14 +714,14 @@ function EditEntryModal({
       <div className="grid grid-cols-2 gap-4">
         <div className="flex flex-col gap-2">
           <label
-            className="text-[0.75rem] uppercase tracking-widest text-wb-text-muted"
+            className="text-[0.75rem] tracking-widest text-wb-text-muted uppercase"
             htmlFor="edit-entry-start-time"
           >
             Start Time
           </label>
           <input
             id="edit-entry-start-time"
-            className="rounded-lg border border-wb-border bg-wb-bg px-4 py-3.5 text-wb-text outline-none focus:border-wb-accent"
+            className="rounded-lg border border-wb-border bg-wb-bg px-4 py-3.5 text-wb-text outline-hidden focus:border-wb-accent"
             onChange={(e: React.ChangeEvent<HTMLInputElement>) => setStartTime(e.target.value)}
             step="1"
             type="time"
@@ -730,14 +730,14 @@ function EditEntryModal({
         </div>
         <div className="flex flex-col gap-2">
           <label
-            className="text-[0.75rem] uppercase tracking-widest text-wb-text-muted"
+            className="text-[0.75rem] tracking-widest text-wb-text-muted uppercase"
             htmlFor="edit-entry-end-time"
           >
             End Time
           </label>
           <input
             id="edit-entry-end-time"
-            className="rounded-lg border border-wb-border bg-wb-bg px-4 py-3.5 text-wb-text outline-none focus:border-wb-accent"
+            className="rounded-lg border border-wb-border bg-wb-bg px-4 py-3.5 text-wb-text outline-hidden focus:border-wb-accent"
             onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEndTime(e.target.value)}
             step="1"
             type="time"
@@ -745,7 +745,7 @@ function EditEntryModal({
           />
         </div>
       </div>
-      <div className="-mx-8 -mb-8 mt-6 flex justify-end gap-3 border-t border-wb-border px-8 py-4">
+      <div className="-mx-8 mt-6 -mb-8 flex justify-end gap-3 border-t border-wb-border px-8 py-4">
         <button
           className="rounded-lg border border-wb-border bg-transparent px-5 py-2.5 text-[0.875rem] font-medium text-wb-text-muted transition-all hover:bg-wb-surface hover:text-wb-text"
           onClick={onClose}
@@ -810,14 +810,14 @@ function AddEntryModal({
       <h3 className="mb-6 font-medium">Add Time Entry</h3>
       <div className="mb-4 flex flex-col gap-2">
         <label
-          className="text-[0.75rem] uppercase tracking-widest text-wb-text-muted"
+          className="text-[0.75rem] tracking-widest text-wb-text-muted uppercase"
           htmlFor="add-entry-category"
         >
           Category
         </label>
         <select
           id="add-entry-category"
-          className="cursor-pointer rounded-lg border border-wb-border bg-wb-bg px-4 py-3.5 pr-10 text-wb-text outline-none focus:border-wb-accent"
+          className="cursor-pointer rounded-lg border border-wb-border bg-wb-bg px-4 py-3.5 pr-10 text-wb-text outline-hidden focus:border-wb-accent"
           onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setCat(e.target.value)}
           value={cat}
         >
@@ -830,14 +830,14 @@ function AddEntryModal({
       </div>
       <div className="mb-4 flex flex-col gap-2">
         <label
-          className="text-[0.75rem] uppercase tracking-widest text-wb-text-muted"
+          className="text-[0.75rem] tracking-widest text-wb-text-muted uppercase"
           htmlFor="add-entry-date"
         >
           Date
         </label>
         <input
           id="add-entry-date"
-          className="rounded-lg border border-wb-border bg-wb-bg px-4 py-3.5 text-wb-text outline-none focus:border-wb-accent"
+          className="rounded-lg border border-wb-border bg-wb-bg px-4 py-3.5 text-wb-text outline-hidden focus:border-wb-accent"
           onChange={(e: React.ChangeEvent<HTMLInputElement>) => setDate(e.target.value)}
           type="date"
           value={date}
@@ -846,14 +846,14 @@ function AddEntryModal({
       <div className="grid grid-cols-2 gap-4">
         <div className="flex flex-col gap-2">
           <label
-            className="text-[0.75rem] uppercase tracking-widest text-wb-text-muted"
+            className="text-[0.75rem] tracking-widest text-wb-text-muted uppercase"
             htmlFor="add-entry-start-time"
           >
             Start Time
           </label>
           <input
             id="add-entry-start-time"
-            className="rounded-lg border border-wb-border bg-wb-bg px-4 py-3.5 text-wb-text outline-none focus:border-wb-accent"
+            className="rounded-lg border border-wb-border bg-wb-bg px-4 py-3.5 text-wb-text outline-hidden focus:border-wb-accent"
             onChange={(e: React.ChangeEvent<HTMLInputElement>) => setStartTime(e.target.value)}
             type="time"
             value={startTime}
@@ -861,21 +861,21 @@ function AddEntryModal({
         </div>
         <div className="flex flex-col gap-2">
           <label
-            className="text-[0.75rem] uppercase tracking-widest text-wb-text-muted"
+            className="text-[0.75rem] tracking-widest text-wb-text-muted uppercase"
             htmlFor="add-entry-end-time"
           >
             End Time
           </label>
           <input
             id="add-entry-end-time"
-            className="rounded-lg border border-wb-border bg-wb-bg px-4 py-3.5 text-wb-text outline-none focus:border-wb-accent"
+            className="rounded-lg border border-wb-border bg-wb-bg px-4 py-3.5 text-wb-text outline-hidden focus:border-wb-accent"
             onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEndTime(e.target.value)}
             type="time"
             value={endTime}
           />
         </div>
       </div>
-      <div className="-mx-8 -mb-8 mt-6 flex justify-end gap-3 border-t border-wb-border px-8 py-4">
+      <div className="-mx-8 mt-6 -mb-8 flex justify-end gap-3 border-t border-wb-border px-8 py-4">
         <button
           className="rounded-lg border border-wb-border bg-transparent px-5 py-2.5 text-[0.875rem] font-medium text-wb-text-muted transition-all hover:bg-wb-surface hover:text-wb-text"
           onClick={onClose}
@@ -949,10 +949,10 @@ function CategoryModal({
       isOpen={isOpen}
       onClose={onClose}
     >
-      <h3 className="mb-6 flex-shrink-0 font-medium">Manage Categories</h3>
-      <div className="mb-6 flex flex-shrink-0 gap-2 border-b border-wb-border pb-5">
+      <h3 className="mb-6 shrink-0 font-medium">Manage Categories</h3>
+      <div className="mb-6 flex shrink-0 gap-2 border-b border-wb-border pb-5">
         <input
-          className="flex-1 rounded-md border border-wb-border bg-wb-bg px-3 py-2 text-[0.875rem] text-wb-text outline-none focus:border-wb-accent"
+          className="flex-1 rounded-md border border-wb-border bg-wb-bg px-3 py-2 text-[0.875rem] text-wb-text outline-hidden focus:border-wb-accent"
           onChange={(e: React.ChangeEvent<HTMLInputElement>) => setNewCat(e.target.value)}
           onKeyDown={(e: React.KeyboardEvent) => {
             if (e.key === "Enter") {
@@ -981,7 +981,7 @@ function CategoryModal({
             <div className="flex items-center gap-2.5" key={i}>
               <input
                 aria-label="Category name"
-                className="flex-1 rounded-md border border-wb-border bg-wb-bg px-3 py-2 text-[0.875rem] text-wb-text outline-none focus:border-wb-accent"
+                className="flex-1 rounded-md border border-wb-border bg-wb-bg px-3 py-2 text-[0.875rem] text-wb-text outline-hidden focus:border-wb-accent"
                 onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
                   setRows((prev) => prev.map((r, j) => (j === i ? { ...r, value: e.target.value } : r)));
                 }}
@@ -989,7 +989,7 @@ function CategoryModal({
                 value={row.value}
               />
               <button
-                className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg border border-wb-border bg-wb-bg text-wb-text-muted transition-all hover:border-wb-danger hover:text-wb-danger"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-wb-border bg-wb-bg text-wb-text-muted transition-all hover:border-wb-danger hover:text-wb-danger"
                 aria-label={`Delete ${row.value || "category"}`}
                 onClick={() => setRows((prev) => prev.filter((_, j) => j !== i))}
                 type="button"
@@ -1010,7 +1010,7 @@ function CategoryModal({
           ))
         )}
       </div>
-      <div className="-mx-8 -mb-8 mt-auto flex flex-shrink-0 justify-end gap-3 border-t border-wb-border px-8 py-4">
+      <div className="-mx-8 mt-auto -mb-8 flex shrink-0 justify-end gap-3 border-t border-wb-border px-8 py-4">
         <button
           className="rounded-lg border border-wb-border bg-transparent px-5 py-2.5 text-[0.875rem] font-medium text-wb-text-muted transition-all hover:bg-wb-surface hover:text-wb-text"
           onClick={onClose}
