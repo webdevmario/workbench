@@ -52,7 +52,7 @@ Both versions use the same `wb_*` localStorage keys, so if you're running on the
 
 ## Tech Stack
 
-- **React 18** with functional components and hooks
+- **React 19** with functional components and hooks
 - **TypeScript** in strict mode
 - **Vite** for blazing-fast dev server and optimized builds
 - **Tailwind CSS** for utility-first styling
