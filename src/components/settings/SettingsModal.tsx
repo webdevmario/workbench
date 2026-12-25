@@ -68,7 +68,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
   }, [clearAllData, onClose]);
 
   const features: {
-    icon: JSX.Element;
+    icon: React.JSX.Element;
     key: keyof FeatureToggles;
     label: string;
   }[] = [
