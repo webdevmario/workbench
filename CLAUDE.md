@@ -92,7 +92,7 @@ The app exports JSON with `version: 7` including all data. Import (`services/imp
 ## Open work
 
 - (2026-12-24) Code standards: shared settings, messages when something fails, labels and keyboard use
-  ([PR #5](https://github.com/webdevmario/workbench/pull/5)). Dependency upgrades come later.
+  ([PR #5](https://github.com/webdevmario/workbench/pull/5)). Dependencies are up to date (2026-12-24).
 - **PTO only knows 2026** (found 2026-12-24, not decided): the titles say 2026, the start-year list stops at 2026, and days used
   counts every entry ever logged. From January 1, last year's days still count against the new year.
 - Settings > Shortcuts lists two that don't exist: "Save (in any modal) ⌘S" and "Save & close note ⌘↩".
