@@ -1,6 +1,12 @@
 @import "tailwindcss";
 
 @theme {
+  /* Fixed line heights: Tailwind 4's are relative, so smaller text inside would sit tighter. */
+  --text-xs--line-height: 1rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base--line-height: 1.5rem;
+  --text-lg--line-height: 1.75rem;
+
   --color-wb-bg: #0a0a0b;
   --color-wb-surface: #131316;
   --color-wb-surface-hover: #1a1a1f;
